@@ -1,0 +1,2569 @@
+{
+  "format": "c3s-line",
+  "version": 1,
+  "line": {
+    "id": "line-1",
+    "name": "Line 1",
+    "plant": "Adani Cement",
+    "insight": {
+      "insightID": "INS_df1b3c1a11de"
+    },
+    "devices": [
+      {
+        "devID": "ADANI_LAB",
+        "kind": "lab",
+        "label": "Laboratory",
+        "groups": [
+          {
+            "id": "raw_mix",
+            "label": "Raw Mix Quality"
+          },
+          {
+            "id": "kiln_feed",
+            "label": "Kiln Feed Quality"
+          },
+          {
+            "id": "hot_meal_1",
+            "label": "Hot Meal Quality — Stream 1"
+          },
+          {
+            "id": "hot_meal_2",
+            "label": "Hot Meal Quality — Stream 2"
+          },
+          {
+            "id": "clinker",
+            "label": "Clinker Quality"
+          },
+          {
+            "id": "coal",
+            "label": "Coal Quality"
+          },
+          {
+            "id": "afr",
+            "label": "Alternative Fuel (AFR) Quality"
+          },
+          {
+            "id": "model_output",
+            "label": "Model Outputs & Lab C3S"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D0",
+            "name": "Raw mix SiO2",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "silica"
+          },
+          {
+            "id": "D1",
+            "name": "Raw mix Al2O3",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "alumina"
+          },
+          {
+            "id": "D2",
+            "name": "Raw mix Fe2O3",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "iron oxide"
+          },
+          {
+            "id": "D3",
+            "name": "Raw mix CaO",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "lime (total)"
+          },
+          {
+            "id": "D4",
+            "name": "Raw mix LOI",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "loss on ignition (calculated)"
+          },
+          {
+            "id": "D5",
+            "name": "Raw mix SO3",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "sulfur trioxide"
+          },
+          {
+            "id": "D6",
+            "name": "Raw mix Cl",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "chloride"
+          },
+          {
+            "id": "D7",
+            "name": "Raw mix MgO",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "magnesia"
+          },
+          {
+            "id": "D8",
+            "name": "Raw mix Na2O",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "sodium oxide"
+          },
+          {
+            "id": "D9",
+            "name": "Raw mix K2O",
+            "unit": "%",
+            "group": "raw_mix",
+            "meaning": "potassium oxide"
+          },
+          {
+            "id": "D10",
+            "name": "Raw mix LSF",
+            "unit": null,
+            "group": "raw_mix",
+            "meaning": "lime saturation factor (derived)"
+          },
+          {
+            "id": "D11",
+            "name": "Raw mix SM",
+            "unit": null,
+            "group": "raw_mix",
+            "meaning": "silica modulus (derived)"
+          },
+          {
+            "id": "D12",
+            "name": "Raw mix AM",
+            "unit": null,
+            "group": "raw_mix",
+            "meaning": "alumina modulus (derived)"
+          },
+          {
+            "id": "D13",
+            "name": "Kiln feed SiO2",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "silica"
+          },
+          {
+            "id": "D14",
+            "name": "Kiln feed Al2O3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "alumina"
+          },
+          {
+            "id": "D15",
+            "name": "Kiln feed Fe2O3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "iron oxide"
+          },
+          {
+            "id": "D16",
+            "name": "Kiln feed CaO",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "lime (total)"
+          },
+          {
+            "id": "D17",
+            "name": "Kiln feed LOI",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "loss on ignition (calculated)"
+          },
+          {
+            "id": "D18",
+            "name": "Kiln feed SO3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "sulfur trioxide"
+          },
+          {
+            "id": "D19",
+            "name": "Kiln feed Cl",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "chloride"
+          },
+          {
+            "id": "D20",
+            "name": "Kiln feed MgO",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "magnesia"
+          },
+          {
+            "id": "D21",
+            "name": "Kiln feed Na2O",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "sodium oxide"
+          },
+          {
+            "id": "D22",
+            "name": "Kiln feed K2O",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "potassium oxide"
+          },
+          {
+            "id": "D23",
+            "name": "Kiln feed LSF",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "lime saturation factor (derived)"
+          },
+          {
+            "id": "D24",
+            "name": "Kiln feed SM",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "silica modulus (derived)"
+          },
+          {
+            "id": "D25",
+            "name": "Kiln feed AM",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "alumina modulus (derived)"
+          },
+          {
+            "id": "D26",
+            "name": "Hot meal (stream 1) SO3",
+            "unit": "%",
+            "group": "hot_meal_1",
+            "meaning": "sulfur trioxide"
+          },
+          {
+            "id": "D27",
+            "name": "Hot meal (stream 1) Cl",
+            "unit": "%",
+            "group": "hot_meal_1",
+            "meaning": "chloride"
+          },
+          {
+            "id": "D28",
+            "name": "Hot meal (stream 1) Na2O",
+            "unit": "%",
+            "group": "hot_meal_1",
+            "meaning": "sodium oxide"
+          },
+          {
+            "id": "D29",
+            "name": "Hot meal (stream 1) K2O",
+            "unit": "%",
+            "group": "hot_meal_1",
+            "meaning": "potassium oxide"
+          },
+          {
+            "id": "D30",
+            "name": "Hot meal (stream 2) SO3",
+            "unit": "%",
+            "group": "hot_meal_2",
+            "meaning": "sulfur trioxide"
+          },
+          {
+            "id": "D31",
+            "name": "Hot meal (stream 2) Cl",
+            "unit": "%",
+            "group": "hot_meal_2",
+            "meaning": "chloride"
+          },
+          {
+            "id": "D32",
+            "name": "Hot meal (stream 2) Na2O",
+            "unit": "%",
+            "group": "hot_meal_2",
+            "meaning": "sodium oxide"
+          },
+          {
+            "id": "D33",
+            "name": "Hot meal (stream 2) K2O",
+            "unit": "%",
+            "group": "hot_meal_2",
+            "meaning": "potassium oxide"
+          },
+          {
+            "id": "D34",
+            "name": "Clinker SiO2",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "silica"
+          },
+          {
+            "id": "D35",
+            "name": "Clinker Al2O3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "alumina"
+          },
+          {
+            "id": "D36",
+            "name": "Clinker Fe2O3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "iron oxide"
+          },
+          {
+            "id": "D37",
+            "name": "Clinker CaO",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "lime (total)"
+          },
+          {
+            "id": "D38",
+            "name": "Clinker SO3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "sulfur trioxide"
+          },
+          {
+            "id": "D39",
+            "name": "Clinker Cl",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "chloride"
+          },
+          {
+            "id": "D40",
+            "name": "Clinker MgO",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "magnesia"
+          },
+          {
+            "id": "D41",
+            "name": "Clinker Na2O",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "sodium oxide"
+          },
+          {
+            "id": "D42",
+            "name": "Clinker K2O",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "potassium oxide"
+          },
+          {
+            "id": "D43",
+            "name": "Clinker Free CaO",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "free lime - under-burning indicator"
+          },
+          {
+            "id": "D44",
+            "name": "Clinker C3S",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "tricalcium silicate, Bogue, free-lime corrected (derived)"
+          },
+          {
+            "id": "D45",
+            "name": "Clinker C3S (uncorrected)",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "tricalcium silicate before the free-lime term (derived)"
+          },
+          {
+            "id": "D46",
+            "name": "Coal NCV",
+            "unit": "kcal/kg",
+            "group": "coal",
+            "meaning": "calorific value as reported by LIMS"
+          },
+          {
+            "id": "D47",
+            "name": "Coal Ash",
+            "unit": "%",
+            "group": "coal",
+            "meaning": "ash content"
+          },
+          {
+            "id": "D48",
+            "name": "AFR Ash (furnace)",
+            "unit": "%",
+            "group": "afr",
+            "meaning": "ash by furnace method"
+          },
+          {
+            "id": "D49",
+            "name": "AFR NCV (net)",
+            "unit": "kcal/kg",
+            "group": "afr",
+            "meaning": "net calorific value"
+          },
+          {
+            "id": "D50",
+            "name": "AFR Total moisture",
+            "unit": "%",
+            "group": "afr",
+            "meaning": "total moisture"
+          },
+          {
+            "id": "D51",
+            "name": "AFR Cl (alternate method)",
+            "unit": "%",
+            "group": "afr",
+            "meaning": "chloride, alternate method"
+          },
+          {
+            "id": "D55",
+            "name": "Predicted C3S",
+            "unit": "%",
+            "group": "model_output"
+          },
+          {
+            "id": "D58",
+            "name": "Actual C3S (Lab)",
+            "unit": "%",
+            "group": "model_output"
+          }
+        ],
+        "unnamed": [
+          {
+            "id": "D52",
+            "group": "model_output"
+          },
+          {
+            "id": "D53",
+            "group": "model_output"
+          },
+          {
+            "id": "D54",
+            "group": "model_output"
+          },
+          {
+            "id": "D56",
+            "group": "model_output"
+          },
+          {
+            "id": "D57",
+            "group": "model_output"
+          }
+        ]
+      },
+      {
+        "devID": "ADANI_RAW",
+        "kind": "process",
+        "label": "Process",
+        "groups": [
+          {
+            "id": "preheater",
+            "label": "Preheater"
+          },
+          {
+            "id": "calciner",
+            "label": "Calciner"
+          },
+          {
+            "id": "kiln",
+            "label": "Kiln"
+          },
+          {
+            "id": "cooler",
+            "label": "Cooler"
+          },
+          {
+            "id": "other",
+            "label": "Other"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D0",
+            "name": "Burning Zone Temp",
+            "unit": "°C",
+            "group": "kiln",
+            "quality": "usable"
+          },
+          {
+            "id": "D1",
+            "name": "Calciner CO Str1",
+            "unit": "ppm",
+            "group": "calciner",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D2",
+            "name": "Calciner CO Str2",
+            "unit": "ppm",
+            "group": "calciner",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D3",
+            "name": "Calciner O2 Str1",
+            "unit": "%",
+            "group": "calciner",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D4",
+            "name": "Calciner O2 Str2",
+            "unit": "%",
+            "group": "calciner",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D5",
+            "name": "Clinker DBC Feed Rate(491-BW1)",
+            "unit": "t/h",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D6",
+            "name": "Clinker Temp",
+            "unit": "°C",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D7",
+            "name": "Cooler Fan 1 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D8",
+            "name": "Cooler Fan 1 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D9",
+            "name": "Cooler Fan 1 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D10",
+            "name": "Cooler Fan 1 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D11",
+            "name": "Cooler Fan 10 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D12",
+            "name": "Cooler Fan 10 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D13",
+            "name": "Cooler Fan 10 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D14",
+            "name": "Cooler Fan 10 Speed",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D15",
+            "name": "Cooler Fan 11 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D16",
+            "name": "Cooler Fan 11 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "flag"
+          },
+          {
+            "id": "D17",
+            "name": "Cooler Fan 11 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D18",
+            "name": "Cooler Fan 11 Speed",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D19",
+            "name": "Cooler Fan 12 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D20",
+            "name": "Cooler Fan 12 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D21",
+            "name": "Cooler Fan 12 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D22",
+            "name": "Cooler Fan 12 Speed",
+            "unit": "#",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D23",
+            "name": "Cooler Fan 13 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D24",
+            "name": "Cooler Fan 13 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "flag"
+          },
+          {
+            "id": "D25",
+            "name": "Cooler Fan 13 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D26",
+            "name": "Cooler Fan 13 Speed",
+            "unit": "#",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D27",
+            "name": "Cooler Fan 2 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D28",
+            "name": "Cooler Fan 2 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D29",
+            "name": "Cooler Fan 2 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D30",
+            "name": "Cooler Fan 2 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D31",
+            "name": "Cooler Fan 3 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D32",
+            "name": "Cooler Fan 3 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D33",
+            "name": "Cooler Fan 3 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D34",
+            "name": "Cooler Fan 3 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D35",
+            "name": "Cooler Fan 4 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D36",
+            "name": "Cooler Fan 4 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D37",
+            "name": "Cooler Fan 4 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D38",
+            "name": "Cooler Fan 4 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D39",
+            "name": "Cooler Fan 5 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D40",
+            "name": "Cooler Fan 5 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D41",
+            "name": "Cooler Fan 5 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D42",
+            "name": "Cooler Fan 5 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D43",
+            "name": "Cooler Fan 6 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D44",
+            "name": "Cooler Fan 6 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D45",
+            "name": "Cooler Fan 6 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D46",
+            "name": "Cooler Fan 6 Speed",
+            "unit": "rpm",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D47",
+            "name": "Cooler Fan 7 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D48",
+            "name": "Cooler Fan 7 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D49",
+            "name": "Cooler Fan 7 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D50",
+            "name": "Cooler Fan 7 Speed",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D51",
+            "name": "Cooler Fan 8 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D52",
+            "name": "Cooler Fan 8 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D53",
+            "name": "Cooler Fan 8 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D54",
+            "name": "Cooler Fan 8 Speed",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D55",
+            "name": "Cooler Fan 9 Amps",
+            "unit": "A",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D56",
+            "name": "Cooler Fan 9 DP",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D57",
+            "name": "Cooler Fan 9 Flow",
+            "unit": "m3/sec",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D58",
+            "name": "Cooler Fan 9 Speed",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D59",
+            "name": "Cooler Grate Speed",
+            "unit": "1/min",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D60",
+            "name": "Cooler Grate Speed SP",
+            "unit": "1/min",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D61",
+            "name": "ESP Inlet Temp",
+            "unit": "°C",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D62",
+            "name": "Grate Hyd Press 1",
+            "unit": "bar",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D63",
+            "name": "Grate Hyd Press 2",
+            "unit": "bar",
+            "group": "cooler",
+            "quality": "drop"
+          },
+          {
+            "id": "D64",
+            "name": "KILN Stops Counter Total_CF",
+            "unit": "#",
+            "group": "other",
+            "quality": "drop"
+          },
+          {
+            "id": "D65",
+            "name": "Kiln Drive (461-MD1) RunFB_CF",
+            "unit": "h",
+            "group": "other",
+            "quality": "drop"
+          },
+          {
+            "id": "D66",
+            "name": "Kiln Coal",
+            "unit": "t/h",
+            "group": "other",
+            "quality": "usable"
+          },
+          {
+            "id": "D67",
+            "name": "Kiln Current",
+            "unit": "A",
+            "group": "kiln",
+            "quality": "drop"
+          },
+          {
+            "id": "D68",
+            "name": "Kiln Hood Draft",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D69",
+            "name": "Kiln Inlet CO",
+            "unit": "%",
+            "group": "kiln",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D70",
+            "name": "Kiln Inlet NOx",
+            "unit": "ppm",
+            "group": "kiln",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D71",
+            "name": "Kiln Inlet O2",
+            "unit": "%",
+            "group": "kiln",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D72",
+            "name": "Kiln Inlet Temp",
+            "unit": "°C",
+            "group": "kiln",
+            "quality": "usable"
+          },
+          {
+            "id": "D73",
+            "name": "Kiln RPM",
+            "unit": "rpm",
+            "group": "kiln",
+            "quality": "drop"
+          },
+          {
+            "id": "D74",
+            "name": "Kiln feed",
+            "unit": "t/h",
+            "group": "other",
+            "quality": "usable"
+          },
+          {
+            "id": "D75",
+            "name": "PC Coal",
+            "unit": "t/h",
+            "group": "other",
+            "quality": "usable"
+          },
+          {
+            "id": "D76",
+            "name": "PC Outlet Draft",
+            "unit": "mbar",
+            "group": "calciner",
+            "quality": "usable"
+          },
+          {
+            "id": "D77",
+            "name": "PC Outlet Temp",
+            "unit": "°C",
+            "group": "calciner",
+            "quality": "flag"
+          },
+          {
+            "id": "D78",
+            "name": "PH Cy1A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D79",
+            "name": "PH Cy1A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D80",
+            "name": "PH Cy1A Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D81",
+            "name": "PH Cy1B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D82",
+            "name": "PH Cy1B Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D83",
+            "name": "PH Cy1B Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D84",
+            "name": "PH Cy2A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D85",
+            "name": "PH Cy2A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D86",
+            "name": "PH Cy2A Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D87",
+            "name": "PH Cy2B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D88",
+            "name": "PH Cy2B Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D89",
+            "name": "PH Cy2B Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D90",
+            "name": "PH Cy3A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D91",
+            "name": "PH Cy3A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D92",
+            "name": "PH Cy3A Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D93",
+            "name": "PH Cy3B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D94",
+            "name": "PH Cy3B Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D95",
+            "name": "PH Cy3B Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D96",
+            "name": "PH Cy4A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D97",
+            "name": "PH Cy4A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D98",
+            "name": "PH Cy4B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D99",
+            "name": "PH Cy4B Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D100",
+            "name": "PH Cy5A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D101",
+            "name": "PH Cy5A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D102",
+            "name": "PH Cy5A Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D103",
+            "name": "PH Cy5B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D104",
+            "name": "PH Cy5B Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D105",
+            "name": "PH Cy5B Matl Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D106",
+            "name": "PH Cy6A Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D107",
+            "name": "PH Cy6A Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D108",
+            "name": "PH Cy6B Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D109",
+            "name": "PH Cy6C Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D110",
+            "name": "PH Cy6D Draft",
+            "unit": "mbar",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D111",
+            "name": "PH Cy6D Gas Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D112",
+            "name": "PH Fan Inlet Temp",
+            "unit": "°C",
+            "group": "preheater",
+            "quality": "drop"
+          },
+          {
+            "id": "D113",
+            "name": "PH Fan Power",
+            "unit": "kw",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D114",
+            "name": "PH Fan Speed",
+            "unit": "rpm",
+            "group": "preheater",
+            "quality": "usable"
+          },
+          {
+            "id": "D115",
+            "name": "PH Outlet CO",
+            "unit": "%",
+            "group": "preheater",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D116",
+            "name": "PH Outlet O2",
+            "unit": "%",
+            "group": "preheater",
+            "quality": "unreliable"
+          },
+          {
+            "id": "D117",
+            "name": "Secondary Air Temp",
+            "unit": "°C",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D118",
+            "name": "Solid AFR",
+            "unit": "t/h",
+            "group": "other",
+            "quality": "usable"
+          },
+          {
+            "id": "D119",
+            "name": "TAD Damper1",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D120",
+            "name": "TAD Damper2",
+            "unit": "%",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D121",
+            "name": "TAD Draft",
+            "unit": "mbar",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D122",
+            "name": "TAD Temperature",
+            "unit": "°C",
+            "group": "cooler",
+            "quality": "usable"
+          },
+          {
+            "id": "D123",
+            "name": "Total Clinker Production_CF",
+            "unit": "t",
+            "group": "other",
+            "quality": "usable"
+          }
+        ],
+        "unnamed": []
+      }
+    ],
+    "roles": {
+      "predictedC3S": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D55"
+      },
+      "actualC3S": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D58"
+      },
+      "freeLime": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D43"
+      },
+      "kilnFeed": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D74"
+      },
+      "kilnCoal": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D66"
+      },
+      "pcCoal": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D75"
+      },
+      "solidAfr": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D118"
+      },
+      "kilnRpm": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D73"
+      },
+      "burningZoneTemp": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D0"
+      },
+      "secondaryAirTemp": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D117"
+      },
+      "tertiaryAirTemp": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D122"
+      },
+      "kilnInletO2": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D71"
+      },
+      "kilnInletTemp": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D72"
+      },
+      "pcOutletTemp": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D77"
+      },
+      "coolerGrateSpeed": {
+        "devID": "ADANI_RAW",
+        "sensorId": "D59"
+      },
+      "kilnFeedLsf": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D23"
+      },
+      "kilnFeedSm": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D24"
+      },
+      "kilnFeedAm": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D25"
+      },
+      "rawMixLsf": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D10"
+      },
+      "rawMixSm": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D11"
+      },
+      "rawMixAm": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D12"
+      },
+      "rawMealSiO2": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D13"
+      },
+      "rawMealAl2O3": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D14"
+      },
+      "rawMealFe2O3": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D15"
+      },
+      "rawMealCaO": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D16"
+      },
+      "rawMealLoi": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D17"
+      },
+      "clinkerSO3": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D38"
+      },
+      "coalAsh": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D47"
+      },
+      "afrAsh": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D48"
+      },
+      "coalNcv": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D46"
+      },
+      "afrNcv": {
+        "devID": "ADANI_LAB",
+        "sensorId": "D49"
+      }
+    },
+    "insightAliases": {},
+    "hidden": [
+      {
+        "devID": "ADANI_LAB",
+        "sensorId": "D44"
+      },
+      {
+        "devID": "ADANI_LAB",
+        "sensorId": "D45"
+      }
+    ],
+    "trendExcluded": [
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D77"
+      }
+    ],
+    "processTrends": null,
+    "labTrends": null,
+    "coolerFanFlows": [
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D9"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D29"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D33"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D37"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D41"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D45"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D49"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D53"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D57"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D13"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D17"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D21"
+      },
+      {
+        "devID": "ADANI_RAW",
+        "sensorId": "D25"
+      }
+    ],
+    "kilnFilling": {
+      "anchor": {
+        "percent": 22.56,
+        "feed": 448,
+        "rpm": 3.31
+      },
+      "norm": {
+        "lo": 14,
+        "hi": 16
+      },
+      "flagAbove": 18,
+      "speedTarget": 19,
+      "minRpm": 0.5
+    },
+    "specLimits": [
+      {
+        "role": "actualC3S",
+        "lsl": 41.5,
+        "usl": 44.5,
+        "basis": "Plant: 43 ± 1.5"
+      },
+      {
+        "role": "predictedC3S",
+        "lsl": 41.5,
+        "usl": 44.5,
+        "basis": "Same C3S spec"
+      },
+      {
+        "role": "coalAsh",
+        "lsl": 30.5,
+        "usl": 34.8,
+        "basis": "History p5–p95 (n=2,101)"
+      },
+      {
+        "role": "afrAsh",
+        "lsl": 24.1,
+        "usl": 30.8,
+        "basis": "AFR furnace lab ash, n=86"
+      },
+      {
+        "ref": {
+          "devID": "ADANI_LAB",
+          "sensorId": "D37"
+        },
+        "lsl": 62.9,
+        "usl": 63.7,
+        "basis": "History p5–p95"
+      },
+      {
+        "ref": {
+          "devID": "ADANI_LAB",
+          "sensorId": "D35"
+        },
+        "lsl": 5.37,
+        "usl": 5.79,
+        "basis": "History p5–p95"
+      },
+      {
+        "role": "freeLime",
+        "lsl": 1.2,
+        "usl": 1.8,
+        "basis": "Plant: 1.5 ± 0.3"
+      },
+      {
+        "role": "kilnFeedLsf",
+        "lsl": 102.8,
+        "usl": 106.6,
+        "basis": "History p5–p95 (n=4,044)"
+      },
+      {
+        "role": "kilnFeedSm",
+        "lsl": 2.15,
+        "usl": 2.48,
+        "basis": "History p5–p95"
+      },
+      {
+        "role": "kilnFeedAm",
+        "lsl": 1.13,
+        "usl": 1.44,
+        "basis": "History p5–p95"
+      }
+    ],
+    "binLimits": {
+      "binRole": "kilnFeed",
+      "bins": [
+        {
+          "id": "370440",
+          "min": 370,
+          "max": 440
+        },
+        {
+          "id": "440460",
+          "min": 440,
+          "max": 460
+        },
+        {
+          "id": "460480",
+          "min": 460,
+          "max": 480
+        },
+        {
+          "id": "480500",
+          "min": 480,
+          "max": 500
+        },
+        {
+          "id": "500520",
+          "min": 500,
+          "max": 520
+        },
+        {
+          "id": "520565",
+          "min": 520,
+          "max": 565
+        }
+      ],
+      "source": "adani_lsl_usl_K05_round5.json (mean ± 1 sd of each bin’s golden period)",
+      "thresholds": {
+        "good": 68,
+        "attention": 50
+      },
+      "parameters": [
+        {
+          "name": "Burning Zone Temp",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D0"
+          }
+        },
+        {
+          "name": "Secondary Air Temp",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D117"
+          }
+        },
+        {
+          "name": "TAD Temperature",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D122"
+          }
+        },
+        {
+          "name": "PC Outlet Temp",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D77"
+          }
+        },
+        {
+          "name": "Solid AFR",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D118"
+          }
+        },
+        {
+          "name": "PC Coal",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D75"
+          }
+        },
+        {
+          "name": "Kiln Coal",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D66"
+          }
+        },
+        {
+          "name": "Kiln RPM",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D73"
+          }
+        },
+        {
+          "name": "Kiln feed",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D74"
+          }
+        },
+        {
+          "name": "Cooler Fan 1 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D9"
+          }
+        },
+        {
+          "name": "Cooler Fan 2 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D29"
+          }
+        },
+        {
+          "name": "Cooler Fan 3 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D33"
+          }
+        },
+        {
+          "name": "Cooler Fan 4 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D37"
+          }
+        },
+        {
+          "name": "Cooler Fan 5 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D41"
+          }
+        },
+        {
+          "name": "Cooler Fan 6 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D45"
+          }
+        },
+        {
+          "name": "Cooler Fan 7 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D49"
+          }
+        },
+        {
+          "name": "Cooler Fan 9 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D57"
+          }
+        },
+        {
+          "name": "Cooler Fan 10 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D13"
+          }
+        },
+        {
+          "name": "Cooler Fan 11 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D17"
+          }
+        },
+        {
+          "name": "Cooler Fan 12 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D21"
+          }
+        },
+        {
+          "name": "Cooler Fan 13 Flow",
+          "ref": {
+            "devID": "ADANI_RAW",
+            "sensorId": "D25"
+          }
+        }
+      ],
+      "table": {
+        "370440": {
+          "Kiln feed": {
+            "lsl": 413.504,
+            "usl": 431.733,
+            "target": 424.829,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.027,
+            "usl": 3.126,
+            "target": 3.07,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 20.981,
+            "usl": 22.248,
+            "target": 21.572,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 17.511,
+            "usl": 17.864,
+            "target": 17.699,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 12.016,
+            "usl": 14.404,
+            "target": 13.178,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1103.318,
+            "usl": 1215.989,
+            "target": 1173.927,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 853.868,
+            "usl": 875.861,
+            "target": 866.348,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 926.573,
+            "usl": 972.041,
+            "target": 949.73,
+            "status": "USABLE"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 184.046,
+            "usl": 189.881,
+            "target": 187.103,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 191.053,
+            "usl": 200.452,
+            "target": 195.234,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 330.333,
+            "usl": 360.007,
+            "target": 349.731,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 292.594,
+            "usl": 305.141,
+            "target": 297.881,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 708.349,
+            "usl": 720.056,
+            "target": 713.656,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 2264.86,
+            "usl": 2264.917,
+            "target": 2264.89,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 3519.808,
+            "usl": 3519.91,
+            "target": 3519.865,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 3154.17,
+            "usl": 3372.262,
+            "target": 3264.11,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 3190.459,
+            "usl": 3423.866,
+            "target": 3304.616,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 2829.922,
+            "usl": 2910.013,
+            "target": 2877.472,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 1000.283,
+            "usl": 1134.228,
+            "target": 1077.141,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1141.173,
+            "usl": 1227.019,
+            "target": 1180.593,
+            "status": "USABLE"
+          }
+        },
+        "440460": {
+          "Kiln feed": {
+            "lsl": 448.404,
+            "usl": 453.944,
+            "target": 451.72,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.22,
+            "usl": 3.222,
+            "target": 3.221,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 20.766,
+            "usl": 22.443,
+            "target": 21.349,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 22.129,
+            "usl": 24.148,
+            "target": 23.903,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 8.214,
+            "usl": 9.687,
+            "target": 9.108,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1162.124,
+            "usl": 1201.377,
+            "target": 1180.533,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 886.937,
+            "usl": 930.853,
+            "target": 902.194,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 1054.306,
+            "usl": 1106.539,
+            "target": 1079.813,
+            "status": "USABLE"
+          },
+          "PC Outlet Temp": {
+            "lsl": 50.492,
+            "usl": 54.746,
+            "target": 52.22,
+            "status": "FLAG"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 188.127,
+            "usl": 192.739,
+            "target": 190.382,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 185.186,
+            "usl": 191.655,
+            "target": 188.263,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 330.151,
+            "usl": 359.552,
+            "target": 343.774,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 293.642,
+            "usl": 309.791,
+            "target": 301.394,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 708.369,
+            "usl": 719.333,
+            "target": 713.137,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 1129.357,
+            "usl": 1244.576,
+            "target": 1194.024,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 2132.807,
+            "usl": 2255.629,
+            "target": 2205.105,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 2972.504,
+            "usl": 3174.692,
+            "target": 3067.829,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 2839.921,
+            "usl": 3227.433,
+            "target": 3013.891,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 972.452,
+            "usl": 1162.38,
+            "target": 1066.565,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 1143.455,
+            "usl": 1231.566,
+            "target": 1192.607,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1219.106,
+            "usl": 1307.122,
+            "target": 1258.488,
+            "status": "USABLE"
+          }
+        },
+        "460480": {
+          "Kiln feed": {
+            "lsl": 465.111,
+            "usl": 471.468,
+            "target": 468.709,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.062,
+            "usl": 3.104,
+            "target": 3.081,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 21.885,
+            "usl": 24.066,
+            "target": 22.887,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 20.016,
+            "usl": 21.88,
+            "target": 21.215,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 10.841,
+            "usl": 14.519,
+            "target": 12.909,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1119.06,
+            "usl": 1207.808,
+            "target": 1183.878,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 822.868,
+            "usl": 845.845,
+            "target": 833.201,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 1024.557,
+            "usl": 1086.458,
+            "target": 1058.727,
+            "status": "USABLE"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 191.562,
+            "usl": 200.055,
+            "target": 196.686,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 199.158,
+            "usl": 207.433,
+            "target": 203.692,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 341.045,
+            "usl": 367.005,
+            "target": 356.948,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 297.384,
+            "usl": 310.12,
+            "target": 303.705,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 718.637,
+            "usl": 725.565,
+            "target": 722.246,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 1123.627,
+            "usl": 1215.44,
+            "target": 1153.512,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 3519.846,
+            "usl": 3519.933,
+            "target": 3519.892,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 1440.244,
+            "usl": 1735.969,
+            "target": 1588.845,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 2162.622,
+            "usl": 2277.347,
+            "target": 2215.431,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 2702.805,
+            "usl": 2779.755,
+            "target": 2735.166,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 955.68,
+            "usl": 1102.142,
+            "target": 1036.413,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1086.914,
+            "usl": 1178.434,
+            "target": 1136.23,
+            "status": "USABLE"
+          }
+        },
+        "480500": {
+          "Kiln feed": {
+            "lsl": 485.178,
+            "usl": 490.394,
+            "target": 487.417,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.367,
+            "usl": 3.429,
+            "target": 3.398,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 20.769,
+            "usl": 22.461,
+            "target": 21.614,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 19.378,
+            "usl": 19.473,
+            "target": 19.428,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 13.533,
+            "usl": 15.11,
+            "target": 14.617,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1145.656,
+            "usl": 1181.78,
+            "target": 1164.058,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 850.769,
+            "usl": 918.719,
+            "target": 879.1,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 1073.14,
+            "usl": 1115.114,
+            "target": 1094.477,
+            "status": "USABLE"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 194.395,
+            "usl": 200.363,
+            "target": 196.665,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 197.463,
+            "usl": 209.435,
+            "target": 204.268,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 361.225,
+            "usl": 378.221,
+            "target": 370.338,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 304.008,
+            "usl": 313.474,
+            "target": 308.401,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 729.302,
+            "usl": 739.639,
+            "target": 735.693,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 1044.742,
+            "usl": 1324.942,
+            "target": 1133.536,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 3519.853,
+            "usl": 3519.956,
+            "target": 3519.902,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 1434.484,
+            "usl": 1648.902,
+            "target": 1539.586,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 2148.725,
+            "usl": 2279.234,
+            "target": 2197.36,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 2776.635,
+            "usl": 2823.955,
+            "target": 2798.983,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 992.445,
+            "usl": 1142.299,
+            "target": 1047.847,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1103.836,
+            "usl": 1218.474,
+            "target": 1144.937,
+            "status": "USABLE"
+          }
+        },
+        "500520": {
+          "Kiln feed": {
+            "lsl": 502.285,
+            "usl": 511.849,
+            "target": 505.085,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.319,
+            "usl": 3.495,
+            "target": 3.448,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 20.508,
+            "usl": 22.623,
+            "target": 21.783,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 28.588,
+            "usl": 29.354,
+            "target": 28.747,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 14.509,
+            "usl": 16.802,
+            "target": 15.743,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1060.758,
+            "usl": 1111.558,
+            "target": 1091.015,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 853.742,
+            "usl": 871.597,
+            "target": 861.929,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 1055.355,
+            "usl": 1089.313,
+            "target": 1073.022,
+            "status": "USABLE"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 190.971,
+            "usl": 197.602,
+            "target": 193.389,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 237.944,
+            "usl": 244.212,
+            "target": 241.262,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 347.716,
+            "usl": 355.63,
+            "target": 351.293,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 311.672,
+            "usl": 324.764,
+            "target": 317.627,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 746.981,
+            "usl": 761.316,
+            "target": 754.517,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 1621.24,
+            "usl": 1656.312,
+            "target": 1636.854,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 1477.452,
+            "usl": 1510.343,
+            "target": 1494.54,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 1830.05,
+            "usl": 1911.712,
+            "target": 1875.062,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 1439.122,
+            "usl": 1550.438,
+            "target": 1505.044,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 1229.949,
+            "usl": 1254.853,
+            "target": 1244.067,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 1223.82,
+            "usl": 1258.789,
+            "target": 1239.418,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1437.356,
+            "usl": 1474.041,
+            "target": 1456.885,
+            "status": "USABLE"
+          }
+        },
+        "520565": {
+          "Kiln feed": {
+            "lsl": 525.475,
+            "usl": 527.93,
+            "target": 526.785,
+            "status": "USABLE"
+          },
+          "Kiln RPM": {
+            "lsl": 3.643,
+            "usl": 3.818,
+            "target": 3.79,
+            "status": "DROP"
+          },
+          "Kiln Coal": {
+            "lsl": 24.593,
+            "usl": 26.521,
+            "target": 25.585,
+            "status": "USABLE"
+          },
+          "PC Coal": {
+            "lsl": 27.007,
+            "usl": 27.731,
+            "target": 27.237,
+            "status": "USABLE"
+          },
+          "Solid AFR": {
+            "lsl": 10.579,
+            "usl": 14.086,
+            "target": 12.479,
+            "status": "USABLE"
+          },
+          "Burning Zone Temp": {
+            "lsl": 1131.546,
+            "usl": 1160.559,
+            "target": 1148.714,
+            "status": "USABLE"
+          },
+          "TAD Temperature": {
+            "lsl": 890.635,
+            "usl": 912.4,
+            "target": 902.536,
+            "status": "USABLE"
+          },
+          "Secondary Air Temp": {
+            "lsl": 1068.831,
+            "usl": 1092.876,
+            "target": 1082.9,
+            "status": "USABLE"
+          },
+          "Cooler Fan 1 Flow": {
+            "lsl": 196.069,
+            "usl": 202.399,
+            "target": 199.155,
+            "status": "USABLE"
+          },
+          "Cooler Fan 2 Flow": {
+            "lsl": 243.183,
+            "usl": 248.584,
+            "target": 245.685,
+            "status": "USABLE"
+          },
+          "Cooler Fan 3 Flow": {
+            "lsl": 375.038,
+            "usl": 386.74,
+            "target": 381.107,
+            "status": "USABLE"
+          },
+          "Cooler Fan 4 Flow": {
+            "lsl": 317.778,
+            "usl": 329.538,
+            "target": 322.737,
+            "status": "USABLE"
+          },
+          "Cooler Fan 5 Flow": {
+            "lsl": 761.025,
+            "usl": 771.986,
+            "target": 765.839,
+            "status": "USABLE"
+          },
+          "Cooler Fan 6 Flow": {
+            "lsl": 1624.256,
+            "usl": 1742.334,
+            "target": 1678.943,
+            "status": "USABLE"
+          },
+          "Cooler Fan 7 Flow": {
+            "lsl": 1600.995,
+            "usl": 1643.835,
+            "target": 1621.874,
+            "status": "USABLE"
+          },
+          "Cooler Fan 9 Flow": {
+            "lsl": 1850.702,
+            "usl": 1981.405,
+            "target": 1910.85,
+            "status": "USABLE"
+          },
+          "Cooler Fan 10 Flow": {
+            "lsl": 1618.736,
+            "usl": 1757.686,
+            "target": 1692.938,
+            "status": "USABLE"
+          },
+          "Cooler Fan 11 Flow": {
+            "lsl": 916.358,
+            "usl": 938.601,
+            "target": 928.74,
+            "status": "USABLE"
+          },
+          "Cooler Fan 12 Flow": {
+            "lsl": 1240.111,
+            "usl": 1275.655,
+            "target": 1256.636,
+            "status": "USABLE"
+          },
+          "Cooler Fan 13 Flow": {
+            "lsl": 1456.008,
+            "usl": 1493.687,
+            "target": 1478.753,
+            "status": "USABLE"
+          }
+        }
+      }
+    },
+    "shifts": null,
+    "c3sRange": {
+      "min": 0,
+      "max": 80
+    },
+    "predictedC3SMax": 50,
+    "dataEnd": "2026-08-28T03:00:00+05:30",
+    "shcOptimizerUrl": "https://demo.iosense.io/launchpad/view?id=6ad86ac0fe275c6e1f553ae2&entityName=Kiln%20SHC%20Optimiser%20&fromLink=true&isHidden=false"
+  }
+}

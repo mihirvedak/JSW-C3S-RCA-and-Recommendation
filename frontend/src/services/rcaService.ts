@@ -1,5 +1,5 @@
 /**
- * RCA integration for insight INS_df1b3c1a11de ("C3S RCA Action").
+ * RCA integration: reads a line's RCA and recommendation insight (set per line in Settings).
  *
  * The types below mirror the schema the insight actually returns. Nothing is synthesised:
  * if a field is absent from the response it stays absent here, and the UI renders an
@@ -13,12 +13,20 @@
  *
  * `c3s_gap` is C3S minus a single target (constant across results), not a distance to a
  * band edge. The insight supplies no band and no per-parameter targets.
+ *
+ * Row format v17 (seen from 2 Dec 2026; which insight writes it since when is in iosense.md) adds `result.rca.format` ("v17")
+ * and `result.rca.rows`: the same content as structured rows, in the sections the card renders
+ * (quality, shc, causes, watch, recommendations, events, handoff). The older keys are still
+ * written, so a result is read both ways and the views driven by them (zones, the 48-hour
+ * timeline, the shift cards) are unaffected. The version may be part of the result name
+ * ("C3S RCA Live v17", "C3S RCA Shift v17"), and results of both kinds coexist.
  */
 
 import { api } from './apiClient'
 import { parsePlantTime, toEpochMs } from '../lib/time'
-
-export const C3S_RCA_INSIGHT_ID = 'INS_df1b3c1a11de'
+import { classifyClinker } from '../lib/clinkerZones'
+import { classify, isEmptyValue, keyPaths, readPath } from '../lib/publishedValue'
+import type { KeyPathInfo, PublishedValue } from '../lib/publishedValue'
 
 /** A labelled sentence from the insight, e.g. `SHC` → "SHC low: 756 kcal/kg … (watch)". */
 export interface RcaItem {
@@ -48,10 +56,106 @@ export interface ClinkerTargets {
 }
 
 /**
- * What the insight's `c3s` is. JSW's insight says so (`source: "lab C3S"`: every result is run on a
- * laboratory sample, at the lab sample's time); Adani's says nothing and runs on the prediction.
+ * What the insight's `c3s` is. An insight may say so (`source: "lab C3S"`: every result is run on a
+ * laboratory sample, at the lab sample's time); one that says nothing runs on the prediction.
  */
 export type TriggerSource = 'lab' | 'predicted'
+
+/** The colour the insight asks for on a row. */
+export type RcaLevel = 'bad' | 'warn' | 'good' | 'action' | 'neutral'
+
+/**
+ * One line of a row-format (v17) card: label on the left, numbers on the right.
+ *
+ * A row is numeric (`actual` → `target` in `unit`, with `deviation` = actual − target, or `move` =
+ * target − actual on a recommendation) or text (`text` on the right). Every number is as the
+ * insight rounded it; nothing here is computed.
+ */
+export interface RcaRow {
+  label: string
+  /** Measured value: the mean of the event's process window, or of the shift. */
+  actual: number | null
+  /** What `actual` is compared with. */
+  target: number | null
+  /** Unit of actual and target; the insight may give an empty string. */
+  unit: string
+  /** What the target is ("Golden", "reference", "target; last lab 19 Nov 10:30"), or why a recommended target is what it is. */
+  ref: string | null
+  /** actual − target, as the insight rounded it: what is wrong now. The sign gives the arrow. */
+  deviation: number | null
+  /** target − actual: the change to make. Recommendation rows carry this instead of a deviation. */
+  move: number | null
+  level: RcaLevel
+  /** Fitted effect on C3S in percentage points; the sign is the direction of C3S. */
+  impactC3s: number | null
+  /** Shown on the right when the row has no numbers, e.g. "−0.5 per shift". */
+  text: string | null
+  /** Child rows, same shape, rendered indented under this one. */
+  sub: RcaRow[]
+  /** How the numbers were worked out ("ash from the coal-flow change at reference ash %, …"). Read, not shown (user, 2026-12-08). */
+  basis: string | null
+  /** Acceptable band around the target. */
+  band: [number, number] | null
+  /** Shown, but never styled as a cause (the kiln feed LSF the clinker does not yet confirm). */
+  monitorOnly: boolean
+  /** 1-based order inside its section. */
+  rank: number | null
+  /** Shift reports: how many events of the shift carried this row. */
+  events: number | null
+  /** Why a row reads the way it does ("pushes C3S the other way (not a cause of this event)"). Read, not shown (user, 2026-12-08). */
+  note: string | null
+  /** Shift reports, `events` section: `start|end` of the matching event card. */
+  eventKey: string | null
+}
+
+/** The hand-off to the SHC optimizer under the recommendations: whether, where to and its wording. */
+export interface RcaHandoff {
+  show: boolean
+  /** Which part of the optimizer to open: cooler_airflow, increase_tsr, … */
+  section: string | null
+  label: string | null
+}
+
+/**
+ * The sections of a v17 card. A section the insight left empty stays empty; nothing is invented
+ * to fill it.
+ */
+export interface RcaRows {
+  /** C3S, free lime, lime level, kiln feed or clinker LSF (monitor only), the event. */
+  quality: RcaRow[]
+  /** Average SHC by firing point, TSR, the reference they are compared with. */
+  shc: RcaRow[]
+  /** Ranked root causes, each with its sub-rows. */
+  causes: RcaRow[]
+  /** What to keep an eye on: effects below the cause threshold, checks, constraints. */
+  watch: RcaRow[]
+  /** Ranked moves: current → recommended, with the step and the expected effect under each. */
+  recommendations: RcaRow[]
+  /** Shift reports only: one row per event of the shift. */
+  events: RcaRow[]
+  handoff: RcaHandoff | null
+}
+
+/** The run of samples a card covers (`result.rca.event`), when the result states it. */
+export interface RcaEventWindow {
+  start: number | null
+  end: number | null
+  labs: number | null
+  hours: number | null
+}
+
+/**
+ * The field of the result a line's Settings names for the Recommendations panel
+ * (`recommendationKey`), as the insight published it.
+ */
+export interface PublishedField {
+  /** The path into `result.rca`, as set. */
+  key: string
+  /** False when this result does not carry the key at all. */
+  present: boolean
+  /** How to show it; null when it is present but empty (or absent). */
+  value: PublishedValue<RcaRow> | null
+}
 
 export interface RcaFinding {
   id: string
@@ -61,7 +165,7 @@ export interface RcaFinding {
   batchEnd: number | null
   /** C3S value the RCA was run against: the laboratory C3S or the prediction, as `source` says. */
   c3s: number | null
-  /** Which C3S `c3s` is. Null when the insight does not say (Adani): read as the prediction. */
+  /** Which C3S `c3s` is. Null when the insight does not say: read as the prediction. */
   source: TriggerSource | null
   direction: 'low' | 'high' | string | null
   /** Clinker zone the insight classified the event into, e.g. "Overlimed", "Unburnt". */
@@ -91,6 +195,20 @@ export interface RcaFinding {
   freeLime: number | null
   /** Null for results in the older format, which carry no targets. */
   targets: ClinkerTargets | null
+  /** `result.rca.format`, e.g. "v17". Null on the older results. */
+  format: string | null
+  /** The v17 sections. Null when the result predates the row format. */
+  rows: RcaRows | null
+  /** The window the card covers, when the result states one. */
+  window: RcaEventWindow | null
+  /**
+   * The card's own hand-off to the SHC optimizer: `rows.handoff` in row format, else the result's
+   * `shc_optimizer` / `_section` / `_label` keys when it carries them. Null when it says nothing,
+   * and the recommendations' own wording decides instead.
+   */
+  handoff: RcaHandoff | null
+  /** The field the line's Settings names for the Recommendations panel; null when none is named. */
+  published: PublishedField | null
 }
 
 interface RawResult {
@@ -122,6 +240,8 @@ export interface RcaPage {
   /** Shift summaries ("C3S RCA Shift") in the response: not events, so not findings. */
   shiftCount: number
   shifts: ShiftSummary[]
+  /** The keys the event results on this page carry (`result.rca`), for choosing one in Settings. */
+  keys: KeyPathInfo[]
 }
 
 /**
@@ -165,9 +285,11 @@ export interface ShiftSummary {
  */
 export function isShiftResult(raw: RawResult): boolean {
   const tags = Array.isArray(raw?.tags) ? raw.tags : []
+  const name = typeof raw?.resultName === 'string' ? raw.resultName : ''
   return (
     raw?.result?.rca?.kind === 'shift' ||
-    raw?.resultName === 'C3S RCA Shift' ||
+    // "C3S RCA Shift" through "C3S RCA Shift v17": the version is part of the name.
+    /\bRCA Shift\b/i.test(name) ||
     tags.some((t) => typeof t === 'string' && t.toLowerCase() === 'shift')
   )
 }
@@ -246,10 +368,13 @@ function asBand(v: unknown): [number, number] | null {
 
 /**
  * Targets plus the lime-level formula, read from the insight's own definition
- * ("lime level = C3S + 4.071 x (free lime - 1.5), …"). An insight that writes no definition but
- * reports its lime level (`level`, JSW) is taken as using C3S + 4.071 × (free lime − target free
- * lime) only when that reproduces its level for this result; on all 584 JSW results it does, to
- * 0.03. Otherwise the zones cannot be drawn, and the result has no targets.
+ * ("lime level = C3S + 4.071 x (free lime - 1.5), …"). An insight that writes no definition is
+ * taken as using the standard form, C3S + 4.071 × (free lime − target free lime), only when its
+ * own output for this result confirms it: its lime level (`level`) is reproduced (it was on all 584
+ * results of the one insight seen doing this, to 0.03), or, where `level` is not a lime level, the
+ * zone the form gives is the insight's own `zone` (all 1,641 results of that insight after it was
+ * regenerated on 2026-11-20; see iosense.md). Otherwise the zones cannot be drawn, and the result
+ * has no targets.
  */
 function parseTargets(rca: Record<string, unknown>): ClinkerTargets | null {
   const t = rca.targets
@@ -278,7 +403,140 @@ function parseTargets(rca: Record<string, unknown>): ClinkerTargets | null {
   ) {
     return { c3s, c3sBand, freeLime, freeLimeBand, limeLevelK: BOGUE_CAO_FACTOR, limeLevelFreeLimeRef: freeLime }
   }
+  const zone = asString(rca.zone)
+  if (zone && eventC3s != null && eventFl != null) {
+    const standard: ClinkerTargets = { c3s, c3sBand, freeLime, freeLimeBand, limeLevelK: BOGUE_CAO_FACTOR, limeLevelFreeLimeRef: freeLime }
+    if (sameZone(classifyClinker(eventC3s, eventFl, standard), zone)) return standard
+  }
   return null
+}
+
+/** "Under burnt", "under-burnt" and "UnderBurnt" name the same zone. */
+const sameZone = (a: string, b: string) => a.toLowerCase().replace(/[\s_-]/g, '') === b.toLowerCase().replace(/[\s_-]/g, '')
+
+const LEVELS: ReadonlySet<string> = new Set<RcaLevel>(['bad', 'warn', 'good', 'action', 'neutral'])
+
+function asLevel(v: unknown): RcaLevel {
+  return typeof v === 'string' && LEVELS.has(v) ? (v as RcaLevel) : 'neutral'
+}
+
+/** A card nests two levels (cause → sub-rows); deeper is cut so a cycle can never recurse for ever. */
+const MAX_ROW_DEPTH = 4
+
+/**
+ * One row of a v17 card. A row with no label carries nothing to put on the left, so it is dropped
+ * rather than rendered blank.
+ */
+function parseRow(raw: unknown, depth: number, seen: Set<object>): RcaRow | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  // The same object twice on one path is a cycle, not data.
+  if (seen.has(raw)) return null
+  const r = raw as Record<string, unknown>
+  const label = asString(r.label)
+  if (!label) return null
+  seen.add(raw)
+  const sub = depth < MAX_ROW_DEPTH && Array.isArray(r.sub)
+    ? r.sub.flatMap((x) => {
+        const row = parseRow(x, depth + 1, seen)
+        return row ? [row] : []
+      })
+    : []
+  seen.delete(raw)
+  return {
+    label,
+    actual: asNumber(r.actual),
+    target: asNumber(r.target),
+    unit: typeof r.unit === 'string' ? r.unit : '',
+    ref: asString(r.ref),
+    deviation: asNumber(r.deviation),
+    move: asNumber(r.move),
+    level: asLevel(r.level),
+    impactC3s: asNumber(r.impact_c3s),
+    text: asString(r.text),
+    sub,
+    basis: asString(r.basis),
+    band: asBand(r.band),
+    monitorOnly: r.monitor_only === true,
+    rank: asNumber(r.rank),
+    events: asNumber(r.events),
+    note: asString(r.note),
+    eventKey: asString(r.event_key),
+  }
+}
+
+/** A list of v17 rows; anything that is not a labelled row is left out. */
+export function parseRowList(raw: unknown): RcaRow[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((x) => {
+    const row = parseRow(x, 0, new Set())
+    return row ? [row] : []
+  })
+}
+
+function parseHandoff(raw: unknown): RcaHandoff | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const h = raw as Record<string, unknown>
+  return { show: h.show === true, section: asString(h.section), label: asString(h.label) }
+}
+
+/**
+ * `result.rca.rows`: the v17 sections. Null on the older results (the UI then reads their own
+ * keys), and null when every section is empty and there is no hand-off: a set of empty panels
+ * says nothing.
+ */
+export function parseRows(rca: Record<string, unknown>): RcaRows | null {
+  const raw = rca.rows
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const r = raw as Record<string, unknown>
+  const rows: RcaRows = {
+    quality: parseRowList(r.quality),
+    shc: parseRowList(r.shc),
+    causes: parseRowList(r.causes),
+    watch: parseRowList(r.watch),
+    recommendations: parseRowList(r.recommendations),
+    events: parseRowList(r.events),
+    handoff: parseHandoff(r.handoff),
+  }
+  const empty =
+    rows.quality.length === 0 &&
+    rows.shc.length === 0 &&
+    rows.causes.length === 0 &&
+    rows.watch.length === 0 &&
+    rows.recommendations.length === 0 &&
+    rows.events.length === 0
+  return empty && rows.handoff == null ? null : rows
+}
+
+/** `result.rca.event`, when it states the run of samples the card covers (the other form only says how long it lasted). */
+function parseWindow(rca: Record<string, unknown>): RcaEventWindow | null {
+  const raw = rca.event
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const e = raw as Record<string, unknown>
+  const win = {
+    start: parsePlantTime(e.start),
+    end: parsePlantTime(e.end),
+    labs: asNumber(e.labs),
+    hours: asNumber(e.hours),
+  }
+  return win.start == null && win.end == null && win.labs == null && win.hours == null ? null : win
+}
+
+/** The hand-off the older keys state (`shc_optimizer: true`, `shc_optimizer_section`, `shc_optimizer_label`). */
+function legacyHandoff(rca: Record<string, unknown>): RcaHandoff | null {
+  if (typeof rca.shc_optimizer !== 'boolean') return null
+  return { show: rca.shc_optimizer, section: asString(rca.shc_optimizer_section), label: asString(rca.shc_optimizer_label) }
+}
+
+/** Rows found under a published key are read the way the card's own rows are. */
+const toRows = (items: unknown[]): RcaRow[] | null => {
+  const rows = parseRowList(items)
+  return rows.length ? rows : null
+}
+
+/** The field a line names for its Recommendations panel, read from one result as published. */
+export function readPublished(rca: Record<string, unknown>, key: string): PublishedField {
+  const raw = readPath(rca, key)
+  return { key, present: raw !== undefined, value: isEmptyValue(raw) ? null : classify(raw, toRows) }
 }
 
 const SHIFT_START = /^(shift_)?(start|from|window_start|start_time)$/i
@@ -353,7 +611,7 @@ function parseShiftSummary(raw: RawResult, index: number): ShiftSummary {
   return out
 }
 
-function parseFinding(raw: RawResult, index: number): RcaFinding | null {
+function parseFinding(raw: RawResult, index: number, publishedKey: string | null): RcaFinding | null {
   const rca = raw?.result?.rca
   if (!rca || typeof rca !== 'object') return null
 
@@ -362,6 +620,7 @@ function parseFinding(raw: RawResult, index: number): RcaFinding | null {
   const c3s = asNumber(rca.c3s)
   // A finding with no value, direction or zone carries nothing renderable.
   if (c3s == null && !direction && !zone) return null
+  const rows = parseRows(rca)
 
   return {
     id: raw._id ?? `rca-${index}`,
@@ -387,6 +646,11 @@ function parseFinding(raw: RawResult, index: number): RcaFinding | null {
     invocationTime: toEpochMs(raw.invocationTime),
     freeLime: asNumber(rca.fcao),
     targets: parseTargets(rca),
+    format: asString(rca.format),
+    rows,
+    window: parseWindow(rca),
+    handoff: rows?.handoff ?? legacyHandoff(rca),
+    published: publishedKey ? readPublished(rca, publishedKey) : null,
   }
 }
 
@@ -402,8 +666,15 @@ export async function fetchRcaFindings(
   {
     page = 1,
     count = 50,
-    insightId = C3S_RCA_INSIGHT_ID,
-  }: { page?: number; count?: number; insightId?: string } = {},
+    insightId,
+    publishedKey = null,
+  }: {
+    page?: number
+    count?: number
+    insightId: string
+    /** The field of each result to keep as published (`LineConfig.recommendationKey`). */
+    publishedKey?: string | null
+  },
   signal?: AbortSignal,
 ): Promise<RcaPage> {
   const res = await api.put<PaginatedResponse>(
@@ -417,14 +688,17 @@ export async function fetchRcaFindings(
   let malformedCount = 0
   const shifts: ShiftSummary[] = []
 
+  const events: Array<Record<string, unknown>> = []
   rows.forEach((row, i) => {
     if (isShiftResult(row)) {
       shifts.push(parseShiftSummary(row, i + (page - 1) * count))
       return
     }
-    const parsed = parseFinding(row, i + (page - 1) * count)
-    if (parsed) findings.push(parsed)
-    else malformedCount++
+    const parsed = parseFinding(row, i + (page - 1) * count, publishedKey)
+    if (parsed) {
+      findings.push(parsed)
+      events.push(row.result!.rca as Record<string, unknown>)
+    } else malformedCount++
   })
 
   // Newest event first.
@@ -438,7 +712,20 @@ export async function fetchRcaFindings(
     malformedCount,
     shiftCount: shifts.length,
     shifts,
+    keys: keyPaths(events),
   }
+}
+
+/** The first record of each id, in order: the same result fetched twice is kept once. */
+function dedupeById<T extends { id: string }>(items: readonly T[]): T[] {
+  const seen = new Set<string>()
+  const out: T[] = []
+  for (const item of items) {
+    if (seen.has(item.id)) continue
+    seen.add(item.id)
+    out.push(item)
+  }
+  return out
 }
 
 /**
@@ -449,13 +736,15 @@ export async function fetchRcaFindings(
  * The set is a few hundred small records, so this is cheap.
  */
 export async function fetchAllRcaFindings(
-  signal?: AbortSignal,
-  insightId = C3S_RCA_INSIGHT_ID,
+  signal: AbortSignal | undefined,
+  insightId: string,
+  /** The field of each result to keep as published (`LineConfig.recommendationKey`). */
+  publishedKey: string | null = null,
 ): Promise<RcaPage> {
   const PAGE = 200
   const MAX_PAGES = 25 // safety stop: 5,000 results
 
-  const first = await fetchRcaFindings({ page: 1, count: PAGE, insightId }, signal)
+  const first = await fetchRcaFindings({ page: 1, count: PAGE, insightId, publishedKey }, signal)
   const findings = [...first.findings]
   let malformedCount = first.malformedCount
   const shifts = [...first.shifts]
@@ -464,7 +753,7 @@ export async function fetchAllRcaFindings(
   if (pages > 1) {
     const rest = await Promise.all(
       Array.from({ length: pages - 1 }, (_, i) =>
-        fetchRcaFindings({ page: i + 2, count: PAGE, insightId }, signal),
+        fetchRcaFindings({ page: i + 2, count: PAGE, insightId, publishedKey }, signal),
       ),
     )
     for (const r of rest) {
@@ -475,13 +764,19 @@ export async function fetchAllRcaFindings(
   }
 
   findings.sort((a, b) => (b.eventTime ?? 0) - (a.eventTime ?? 0))
+  // The insight pages without an explicit order, so one result can come back on two pages. A
+  // repeated result would show twice in every event list and, sharing its id with its twin, would
+  // make the event picker mark two rows as the selected one. Keep the first of each id.
+  const unique = dedupeById(findings)
+  const uniqueShifts = dedupeById(shifts)
   return {
-    findings,
+    findings: unique,
     totalCount: first.totalCount,
     totalPages: first.totalPages,
     page: 1,
     malformedCount,
-    shiftCount: shifts.length,
-    shifts,
+    shiftCount: uniqueShifts.length,
+    shifts: uniqueShifts,
+    keys: first.keys,
   }
 }

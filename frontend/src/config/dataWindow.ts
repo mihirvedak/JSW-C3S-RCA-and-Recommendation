@@ -1,35 +1,37 @@
 /**
  * The latest moment the dashboard loads data for.
  *
- * A plant may ask for a cut-off (Adani, 2026-10-28: nothing after 28 Aug 2026, 03:00 plant
- * time). Device readings are then fetched only up to it, the "newest data" every preset and the
- * 48-hour timeline hang from is capped at it, and RCA events and shift summaries after it are
- * left out. The cut-off comes from the selected plant's spec (`PlantSpec.dataEnd`) and is applied
- * with `applyDataEnd` whenever the plant changes; `VITE_DATA_END` overrides every plant
- * ("2026-08-28T03:00" plant wall-clock, or "none" to load everything).
+ * A plant may ask for a cut-off (nothing after the last moment its model output is valid). Device
+ * readings are then fetched only up to it, the "newest data" every preset and the 48-hour timeline
+ * hang from is capped at it, and RCA events and shift summaries after it are left out. The cut-off is the selected line's (`LineConfig.dataEnd`, set in Settings) and is
+ * applied with `applyDataEnd` whenever the line changes.
  *
  * The active cut-off is module state because the fetch layer (`deviceDataService`) clamps
- * every request and has no plant in hand. One plant is active at a time, so this is exact.
+ * every request and has no line in hand. One line is active at a time, so this is exact.
  */
 
 import { wallClockToEpoch } from '../lib/time'
 
-function parse(raw: string | null | undefined): number | null {
+/**
+ * A stored cut-off as epoch ms. Settings writes an ISO 8601 instant with its offset
+ * ("2026-08-28T03:00:00+05:30"); a bare wall-clock ("2026-08-28T03:00") is read in the viewer's
+ * zone. Anything else is no cut-off (Settings flags it).
+ */
+export function parseDataEnd(raw: string | null | undefined): number | null {
   const v = (raw ?? '').trim()
-  if (!v || v.toLowerCase() === 'none') return null
+  if (!v) return null
+  if (/(Z|[+-]\d{2}:?\d{2})$/i.test(v)) {
+    const ms = Date.parse(v)
+    return Number.isFinite(ms) ? ms : null
+  }
   return wallClockToEpoch(v)
 }
 
-const ENV_RAW = (import.meta.env.VITE_DATA_END as string | undefined) ?? ''
-/** True when the environment fixes the cut-off for every plant. */
-export const DATA_END_FROM_ENV = ENV_RAW.trim() !== ''
+let active: number | null = null
 
-let active: number | null = DATA_END_FROM_ENV ? parse(ENV_RAW) : null
-
-/** Make a plant's cut-off the active one. Ignored when `VITE_DATA_END` is set. */
-export function applyDataEnd(plantDataEnd: string | null | undefined): void {
-  if (DATA_END_FROM_ENV) return
-  active = parse(plantDataEnd)
+/** Make a line's cut-off the active one. */
+export function applyDataEnd(endMs: number | null): void {
+  active = endMs
 }
 
 /** Epoch ms of the active cut-off, or null for none. */

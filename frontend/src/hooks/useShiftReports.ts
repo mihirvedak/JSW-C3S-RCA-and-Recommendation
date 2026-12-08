@@ -67,7 +67,7 @@ export function useShiftReports(
   line: LineModel,
   loaded?: LoadedRange,
 ): ShiftReports {
-  const lineKey = `${line.plant.id}/${line.id}`
+  const lineKey = line.key
 
   // Primitive bounds, so a new array of the same shifts does not refetch.
   const spanStart = shifts.length ? Math.min(...shifts.map((s) => s.start)) : null

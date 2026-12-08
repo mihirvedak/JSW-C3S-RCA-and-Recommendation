@@ -10,6 +10,7 @@
 import { useMemo } from 'react'
 import Highcharts from 'highcharts'
 import 'highcharts/modules/accessibility'
+import '../lib/highchartsTheme'
 import { HighchartsReact } from 'highcharts-react-official'
 import type { Point } from '../lib/series'
 import { breakAtGaps } from '../lib/series'
@@ -23,8 +24,6 @@ const COLOR = {
   grid: '#dfe5ee',
   text: '#7b8799',
 }
-
-Highcharts.setOptions({ time: { timezone: DISPLAY_TIMEZONE } })
 
 /** Up to this span the axis is ticked every 15 minutes; beyond it Highcharts spaces the ticks. */
 const SHORT_SPAN_MS = 3 * HOUR_MS
@@ -50,6 +49,7 @@ export function EventTrendChart({
   band,
   flagAt,
   markers = false,
+  height = 200,
 }: {
   name: string
   unit: string | null
@@ -67,6 +67,8 @@ export function EventTrendChart({
   flagAt?: number
   /** Draw each sample as a point (laboratory series: a sample every hour or day, never a minute). */
   markers?: boolean
+  /** Chart height in px (a full view is taller than a card). */
+  height?: number
 }) {
   const options = useMemo<Highcharts.Options>(() => {
     const fmt = (v: number) => v.toFixed(Math.abs(v) >= 100 ? 1 : 2)
@@ -74,7 +76,7 @@ export function EventTrendChart({
     const eventFormat = short ? '%H:%M' : '%e %b %H:%M'
     return {
       chart: {
-        height: 200,
+        height,
         // Room above the plot for the event label, and on the right for the last time label.
         marginTop: 24,
         spacing: [10, 16, 8, 4],
@@ -205,7 +207,7 @@ export function EventTrendChart({
           : []),
       ],
     }
-  }, [name, unit, points, eventMs, atEvent, windowStart, windowEnd, maxGapMs, band, flagAt, markers])
+  }, [name, unit, points, eventMs, atEvent, windowStart, windowEnd, maxGapMs, band, flagAt, markers, height])
 
   // Highcharts merges an update into the chart, so switching between the quarter-hour axis and the
   // day axis would keep the other's tick settings and labels; a fresh chart for each avoids that.

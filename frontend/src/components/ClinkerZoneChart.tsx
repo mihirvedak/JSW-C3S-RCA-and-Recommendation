@@ -2,7 +2,8 @@
  * C3S against free lime over the clinker zones, drawn with Highcharts.
  *
  * The zones are polygons computed from the RCA insight's targets (`lib/clinkerZones.ts`), the
- * black rectangle is the target box (C3S band × free-lime band), and every sample is a point.
+ * dark outlined rectangle is the target box (C3S band × free-lime band), unfilled so the zones and
+ * samples inside it show, and every sample is a point.
  * The view matches the reference zone plots; samples outside it are counted, not hidden
  * silently.
  */
@@ -11,6 +12,7 @@ import { useMemo } from 'react'
 import Highcharts from 'highcharts'
 import 'highcharts/highcharts-more'
 import 'highcharts/modules/accessibility'
+import '../lib/highchartsTheme'
 import { HighchartsReact } from 'highcharts-react-official'
 import type { ClinkerTargets } from '../services/rcaService'
 import {
@@ -31,8 +33,6 @@ const ZONE_FILL: Readonly<Record<ClinkerZone, string>> = Object.fromEntries(
 ) as Record<ClinkerZone, string>
 
 const COLOR = { grid: '#dfe5ee', text: '#7b8799', ink: '#0f1b2d', event: '#d6324b' }
-
-Highcharts.setOptions({ time: { timezone: DISPLAY_TIMEZONE } })
 
 export function ClinkerZoneChart({
   points,
@@ -104,7 +104,8 @@ export function ClinkerZoneChart({
       tooltip: { useHTML: true, borderColor: COLOR.grid },
       plotOptions: {
         series: { animation: false, states: { inactive: { opacity: 1 } } },
-        polygon: { enableMouseTracking: false, lineWidth: 0 },
+        // The zone fills are a backdrop: no hover, and no keyboard or screen-reader stops on their corners.
+        polygon: { enableMouseTracking: false, lineWidth: 0, accessibility: { enabled: false } },
       },
       series: [
         ...zonePolygons(targets, view).map(
@@ -119,17 +120,30 @@ export function ClinkerZoneChart({
           }),
         ),
         {
-          // An unfilled polygon, not a line: a line doubling back on itself is unsorted data to
-          // Highcharts (warning #15 in the console on every zone plot).
-          type: 'polygon',
+          // The target box is an outline only, so the zone colours and the samples inside it stay
+          // visible. Drawn as a scatter series with a line through its corners and back to the first:
+          // a polygon series fills with its colour whatever `fillColor` says (and puts a marker on
+          // each corner), and a line series doubling back on itself is unsorted data to Highcharts
+          // (warning #15). Under the samples, so a point on the edge stays readable.
+          type: 'scatter',
           name: 'Target box',
           className: 'czone-target',
           showInLegend: false,
           enableMouseTracking: false,
+          // Decoration: kept out of keyboard navigation (the accessibility module would otherwise add
+          // invisible, focusable markers on its corners).
+          accessibility: { enabled: false },
           color: COLOR.ink,
-          fillColor: 'transparent',
-          lineWidth: 1.25,
-          data: [[c3sLo, flLo], [c3sHi, flLo], [c3sHi, flHi], [c3sLo, flHi]],
+          lineWidth: 1.5,
+          marker: { enabled: false },
+          states: { hover: { lineWidthPlus: 0 }, inactive: { opacity: 1 } },
+          data: [
+            [c3sLo, flLo],
+            [c3sHi, flLo],
+            [c3sHi, flHi],
+            [c3sLo, flHi],
+            [c3sLo, flLo],
+          ],
           zIndex: 1,
         },
         {

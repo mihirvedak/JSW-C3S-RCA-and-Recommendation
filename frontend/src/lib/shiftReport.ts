@@ -21,7 +21,7 @@ import type { RcaFinding, RcaSeverity } from '../services/rcaService'
 import { GENERIC_LABEL } from '../services/rcaService'
 import { parseAction } from './recommendations'
 import type { LineModel } from '../config/lineModel'
-import type { Role } from '../config/clients/types'
+import type { Role } from '../types/config'
 
 /**
  * Recommendation labels the insight uses that are measured on a process device, by role; the

@@ -1,0 +1,1409 @@
+{
+  "format": "c3s-line",
+  "version": 1,
+  "line": {
+    "id": "kiln-line",
+    "name": "Kiln line",
+    "plant": "JSW Cement",
+    "insight": {
+      "insightID": "INS_c3snandyalrca"
+    },
+    "devices": [
+      {
+        "devID": "FLSRAWMILL01",
+        "kind": "lab",
+        "label": "Raw mill laboratory",
+        "groups": [
+          {
+            "id": "raw_mill",
+            "label": "Raw Mill (Raw Meal) Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D216",
+            "name": "Raw mill limestone",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "LS proportion; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D217",
+            "name": "Raw mill WF-3 alkali slag",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D218",
+            "name": "Raw mill WF-4 red mud",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D219",
+            "name": "Raw mill WF-5 laterite",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D19",
+            "name": "Raw mill residue 90 µ",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "target < 22 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D20",
+            "name": "Raw mill residue 212 µ",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "target < 4 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D7",
+            "name": "Raw mill SiO2",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D8",
+            "name": "Raw mill Al2O3",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D13",
+            "name": "Raw mill Fe2O3",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D14",
+            "name": "Raw mill CaO",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D15",
+            "name": "Raw mill MgO",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D16",
+            "name": "Raw mill SO3",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D17",
+            "name": "Raw mill Na2O",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D18",
+            "name": "Raw mill K2O",
+            "unit": "%",
+            "group": "raw_mill"
+          },
+          {
+            "id": "D213",
+            "name": "Raw mill Cl",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "quality table: data not being captured yet"
+          },
+          {
+            "id": "D6",
+            "name": "Raw mill LSF",
+            "unit": null,
+            "group": "raw_mill",
+            "meaning": "lime saturation factor"
+          },
+          {
+            "id": "D11",
+            "name": "Raw mill SM",
+            "unit": null,
+            "group": "raw_mill",
+            "meaning": "silica modulus"
+          },
+          {
+            "id": "D10",
+            "name": "Raw mill AM",
+            "unit": null,
+            "group": "raw_mill",
+            "meaning": "alumina modulus"
+          },
+          {
+            "id": "D214",
+            "name": "Raw mill LOI",
+            "unit": "%",
+            "group": "raw_mill",
+            "meaning": "loss on ignition; quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSBALLMILL",
+        "kind": "lab",
+        "label": "Ball mill laboratory",
+        "groups": [
+          {
+            "id": "ball_mill",
+            "label": "Ball Mill (Raw Meal) Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D19",
+            "name": "Ball mill residue 90 µ",
+            "unit": "%",
+            "group": "ball_mill",
+            "meaning": "target < 22 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D20",
+            "name": "Ball mill residue 212 µ",
+            "unit": "%",
+            "group": "ball_mill",
+            "meaning": "target < 2 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D7",
+            "name": "Ball mill SiO2",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D8",
+            "name": "Ball mill Al2O3",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D13",
+            "name": "Ball mill Fe2O3",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D14",
+            "name": "Ball mill CaO",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D15",
+            "name": "Ball mill MgO",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D16",
+            "name": "Ball mill SO3",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D17",
+            "name": "Ball mill Na2O",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D18",
+            "name": "Ball mill K2O",
+            "unit": "%",
+            "group": "ball_mill"
+          },
+          {
+            "id": "D213",
+            "name": "Ball mill Cl",
+            "unit": "%",
+            "group": "ball_mill",
+            "meaning": "quality table: data not being captured yet"
+          },
+          {
+            "id": "D6",
+            "name": "Ball mill LSF",
+            "unit": null,
+            "group": "ball_mill",
+            "meaning": "lime saturation factor"
+          },
+          {
+            "id": "D11",
+            "name": "Ball mill SM",
+            "unit": null,
+            "group": "ball_mill",
+            "meaning": "silica modulus"
+          },
+          {
+            "id": "D10",
+            "name": "Ball mill AM",
+            "unit": null,
+            "group": "ball_mill",
+            "meaning": "alumina modulus"
+          },
+          {
+            "id": "D214",
+            "name": "Ball mill LOI",
+            "unit": "%",
+            "group": "ball_mill",
+            "meaning": "loss on ignition; quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "kind": "lab",
+        "label": "Kiln feed laboratory",
+        "groups": [
+          {
+            "id": "kiln_feed",
+            "label": "Kiln Feed Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D19",
+            "name": "Kiln feed residue 90 µ",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "target < 22 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D20",
+            "name": "Kiln feed residue 212 µ",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "target < 3.2 %; manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D7",
+            "name": "Kiln feed SiO2",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D8",
+            "name": "Kiln feed Al2O3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D13",
+            "name": "Kiln feed Fe2O3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D14",
+            "name": "Kiln feed CaO",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D15",
+            "name": "Kiln feed MgO",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D16",
+            "name": "Kiln feed SO3",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D17",
+            "name": "Kiln feed Na2O",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D18",
+            "name": "Kiln feed K2O",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D213",
+            "name": "Kiln feed Cl",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "quality table: data not being captured yet"
+          },
+          {
+            "id": "D6",
+            "name": "Kiln feed LSF",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "lime saturation factor; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D11",
+            "name": "Kiln feed SM",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "silica modulus; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D10",
+            "name": "Kiln feed AM",
+            "unit": null,
+            "group": "kiln_feed",
+            "meaning": "alumina modulus; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D214",
+            "name": "Kiln feed LOI",
+            "unit": "%",
+            "group": "kiln_feed",
+            "meaning": "loss on ignition; quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSCLINKER",
+        "kind": "lab",
+        "label": "Clinker laboratory",
+        "groups": [
+          {
+            "id": "clinker",
+            "label": "Clinker Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D26",
+            "name": "Clinker litre weight",
+            "unit": "g",
+            "group": "clinker",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D6",
+            "name": "Clinker SiO2",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D8",
+            "name": "Clinker Al2O3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D11",
+            "name": "Clinker Fe2O3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D15",
+            "name": "Clinker CaO",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D17",
+            "name": "Clinker MgO",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D19",
+            "name": "Clinker SO3",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "Bogue SO3 term; target < 1.00 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D20",
+            "name": "Clinker Na2O",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D22",
+            "name": "Clinker K2O",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D23",
+            "name": "Clinker Cl",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "target 0.05 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D24",
+            "name": "Clinker free lime",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "Bogue CaO − FCaO; RCA free-lime zone / underburnt; target < 1.5 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D28",
+            "name": "Clinker oxide sum",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: data not being captured yet"
+          },
+          {
+            "id": "D5",
+            "name": "Clinker LSF",
+            "unit": null,
+            "group": "clinker",
+            "meaning": "target 92–95; quality table: data not being captured yet"
+          },
+          {
+            "id": "D13",
+            "name": "Clinker SM",
+            "unit": null,
+            "group": "clinker",
+            "meaning": "target 2.2–2.3; quality table: data not being captured yet"
+          },
+          {
+            "id": "D10",
+            "name": "Clinker AM",
+            "unit": null,
+            "group": "clinker",
+            "meaning": "target 1.3–1.5; quality table: data not being captured yet"
+          },
+          {
+            "id": "D18",
+            "name": "Clinker C3S (XRD)",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "laboratory C3S: trains the Ridge model, last-lab level, RCA C3S zone; target 50 ± 2 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D16",
+            "name": "Clinker C2S",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "target 20–25 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D14",
+            "name": "Clinker C3A",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "target 6–8 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D21",
+            "name": "Clinker C4AF",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "target 11–13 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D29",
+            "name": "Clinker liquid content",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "LC, target 27.5–28.5 %; quality table: data not being captured yet"
+          },
+          {
+            "id": "D30",
+            "name": "Clinker alkali / sulphur ratio",
+            "unit": null,
+            "group": "clinker",
+            "meaning": "target 0.6–1.0; quality table: data not being captured yet"
+          },
+          {
+            "id": "D31",
+            "name": "Clinker alkalies as Na2O",
+            "unit": "%",
+            "group": "clinker",
+            "meaning": "quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSCALCINATION1",
+        "kind": "lab",
+        "label": "Calciner 1 hot meal laboratory",
+        "groups": [
+          {
+            "id": "calciner_1",
+            "label": "Calciner 1 Hot Meal Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D15",
+            "name": "Calciner 1 cyclone V/VI LOI",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D16",
+            "name": "Calciner 1 calcination",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "derived: (kiln feed LOI − cyclone LOI) / kiln feed LOI; target 90–94 %; quality table: manual-entry method update needed"
+          },
+          {
+            "id": "D5",
+            "name": "Calciner 1 hot meal SO3",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "target < 2.00 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D8",
+            "name": "Calciner 1 hot meal Na2O",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D9",
+            "name": "Calciner 1 hot meal K2O",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D11",
+            "name": "Calciner 1 hot meal Cl",
+            "unit": "%",
+            "group": "calciner_1",
+            "meaning": "target < 1.00 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D17",
+            "name": "Calciner 1 volatile threshold",
+            "unit": null,
+            "group": "calciner_1",
+            "meaning": "derived: 2 × Cl + SO3; target < 4.00; quality table: parser update needed"
+          },
+          {
+            "id": "D18",
+            "name": "Calciner 1 alkali / sulphur ratio",
+            "unit": null,
+            "group": "calciner_1",
+            "meaning": "derived: (K2O/94 + Na2O/62 − Cl/71) / (SO3/80); quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSCALCINATION2",
+        "kind": "lab",
+        "label": "Calciner 2 hot meal laboratory",
+        "groups": [
+          {
+            "id": "calciner_2",
+            "label": "Calciner 2 Hot Meal Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D15",
+            "name": "Calciner 2 cyclone V/VI LOI",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D16",
+            "name": "Calciner 2 calcination",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "derived: (kiln feed LOI − cyclone LOI) / kiln feed LOI; target 90–94 %; quality table: manual-entry method update needed"
+          },
+          {
+            "id": "D5",
+            "name": "Calciner 2 hot meal SO3",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "target < 2.00 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D8",
+            "name": "Calciner 2 hot meal Na2O",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D9",
+            "name": "Calciner 2 hot meal K2O",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D11",
+            "name": "Calciner 2 hot meal Cl",
+            "unit": "%",
+            "group": "calciner_2",
+            "meaning": "target < 1.00 %; quality table: expected ≥12 samples a day, getting 1 or none"
+          },
+          {
+            "id": "D17",
+            "name": "Calciner 2 volatile threshold",
+            "unit": null,
+            "group": "calciner_2",
+            "meaning": "derived: 2 × Cl + SO3; target < 4.00; quality table: parser update needed"
+          },
+          {
+            "id": "D18",
+            "name": "Calciner 2 alkali / sulphur ratio",
+            "unit": null,
+            "group": "calciner_2",
+            "meaning": "derived: (K2O/94 + Na2O/62 − Cl/71) / (SO3/80); quality table: data not being captured yet"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "FLSCALCINATION",
+        "kind": "lab",
+        "label": "Calcination (combined)",
+        "groups": [
+          {
+            "id": "calciner_avg",
+            "label": "Calcination — Combined"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D14",
+            "name": "Kiln feed LOI (calcination basis)",
+            "unit": "%",
+            "group": "calciner_avg",
+            "meaning": "manual entry, quality table: not being filled yet"
+          },
+          {
+            "id": "D15",
+            "name": "Average calciner SO3",
+            "unit": "%",
+            "group": "calciner_avg",
+            "meaning": "derived: mean of the two streams; target < 2.00 %"
+          },
+          {
+            "id": "D16",
+            "name": "Average calcination",
+            "unit": "%",
+            "group": "calciner_avg",
+            "meaning": "derived: mean of the two streams; target 90–94 %"
+          },
+          {
+            "id": "D17",
+            "name": "Average calciner temperature",
+            "unit": "°C",
+            "group": "calciner_avg",
+            "meaning": "derived: mean of the two streams; target < 980 °C"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "JSWCOAL_A1",
+        "kind": "lab",
+        "label": "Fuel laboratory",
+        "groups": [
+          {
+            "id": "fuel",
+            "label": "Fuel Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D12",
+            "name": "Kiln coal ash",
+            "unit": "%",
+            "group": "fuel",
+            "meaning": "physics ash"
+          },
+          {
+            "id": "D17",
+            "name": "PC coal ash",
+            "unit": "%",
+            "group": "fuel",
+            "meaning": "physics ash"
+          },
+          {
+            "id": "D22",
+            "name": "AFR NCV",
+            "unit": "kcal/kg",
+            "group": "fuel",
+            "meaning": "historical RCA only; default 3100 until a lab NCV is cached"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "JSWBMBCLRMTR_KC",
+        "kind": "lab",
+        "label": "Bomb calorimeter (kiln coal)",
+        "groups": [
+          {
+            "id": "fuel",
+            "label": "Fuel Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D18",
+            "name": "Kiln coal NCV",
+            "unit": "kcal/kg",
+            "group": "fuel",
+            "meaning": "historical RCA only; default 5100 until a lab NCV is cached"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "JSWBMBCLRMTR_PC",
+        "kind": "lab",
+        "label": "Bomb calorimeter (PC coal)",
+        "groups": [
+          {
+            "id": "fuel",
+            "label": "Fuel Quality"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D18",
+            "name": "PC coal NCV",
+            "unit": "kcal/kg",
+            "group": "fuel",
+            "meaning": "historical RCA only; default 5100 until a lab NCV is cached"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "JSW_C3S",
+        "kind": "lab",
+        "label": "C3S model outputs",
+        "groups": [
+          {
+            "id": "model_output",
+            "label": "Model Outputs"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D0",
+            "name": "Kiln coal ash used",
+            "unit": null,
+            "group": "model_output"
+          },
+          {
+            "id": "D1",
+            "name": "PC coal ash used",
+            "unit": null,
+            "group": "model_output"
+          },
+          {
+            "id": "D2",
+            "name": "Low-NOx ash used",
+            "unit": null,
+            "group": "model_output"
+          },
+          {
+            "id": "D3",
+            "name": "AFR ash",
+            "unit": "kg/kg",
+            "group": "model_output"
+          },
+          {
+            "id": "D4",
+            "name": "Total ash",
+            "unit": null,
+            "group": "model_output"
+          },
+          {
+            "id": "D5",
+            "name": "Old physics C3S",
+            "unit": "%",
+            "group": "model_output"
+          },
+          {
+            "id": "D6",
+            "name": "Scaled AFR ash",
+            "unit": "%",
+            "group": "model_output"
+          },
+          {
+            "id": "D7",
+            "name": "Predicted C3S (Bogue + Ridge)",
+            "unit": "%",
+            "group": "model_output"
+          },
+          {
+            "id": "D8",
+            "name": "Ridge residual",
+            "unit": "%",
+            "group": "model_output"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "ABBKLN_A1",
+        "kind": "process",
+        "label": "Kiln DCS",
+        "groups": [
+          {
+            "id": "kiln",
+            "label": "Kiln"
+          },
+          {
+            "id": "calciner",
+            "label": "Calciner"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D154",
+            "name": "Kiln coal",
+            "unit": "t/h",
+            "group": "kiln",
+            "meaning": "fuel ash, SHC, TSR"
+          },
+          {
+            "id": "D155",
+            "name": "PC coal",
+            "unit": "t/h",
+            "group": "calciner",
+            "meaning": "calciner coal: fuel ash, SHC, TSR"
+          },
+          {
+            "id": "D156",
+            "name": "Low-NOx coal",
+            "unit": "t/h",
+            "group": "calciner",
+            "meaning": "fuel ash, SHC"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "ABBBHPH_A1",
+        "kind": "process",
+        "label": "Preheater DCS",
+        "groups": [
+          {
+            "id": "preheater",
+            "label": "Preheater"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D63",
+            "name": "Kiln feed",
+            "unit": "t/h",
+            "group": "preheater",
+            "meaning": "running gate, ash per clinker; the quality table pairs the clinker sample with this at the hour start"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "ABBKLNAFRSGC_A1",
+        "kind": "process",
+        "label": "AFR feeding",
+        "groups": [
+          {
+            "id": "calciner",
+            "label": "Calciner"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D2",
+            "name": "Solid AFR",
+            "unit": "t/h",
+            "group": "calciner",
+            "meaning": "AFR ash, TSR, SHC"
+          }
+        ],
+        "unnamed": []
+      },
+      {
+        "devID": "JSWCALN_A1",
+        "kind": "lab",
+        "label": "Calciner temperatures",
+        "groups": [
+          {
+            "id": "calciner_avg",
+            "label": "Calcination — Combined"
+          }
+        ],
+        "sensors": [
+          {
+            "id": "D0",
+            "name": "Calciner 1 temperature",
+            "unit": "°C",
+            "group": "calciner_avg",
+            "meaning": "target < 980 °C; quality table: cyclone 1 tag in ABB still to be confirmed"
+          },
+          {
+            "id": "D1",
+            "name": "Calciner 2 temperature",
+            "unit": "°C",
+            "group": "calciner_avg",
+            "meaning": "target < 980 °C; quality table: cyclone 1 tag in ABB still to be confirmed"
+          }
+        ],
+        "unnamed": []
+      }
+    ],
+    "roles": {
+      "predictedC3S": {
+        "devID": "JSW_C3S",
+        "sensorId": "D7"
+      },
+      "actualC3S": {
+        "devID": "FLSCLINKER",
+        "sensorId": "D18"
+      },
+      "freeLime": {
+        "devID": "FLSCLINKER",
+        "sensorId": "D24"
+      },
+      "clinkerSO3": {
+        "devID": "FLSCLINKER",
+        "sensorId": "D19"
+      },
+      "kilnFeed": {
+        "devID": "ABBBHPH_A1",
+        "sensorId": "D63"
+      },
+      "kilnCoal": {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D154"
+      },
+      "pcCoal": {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D155"
+      },
+      "lowNoxCoal": {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D156"
+      },
+      "solidAfr": {
+        "devID": "ABBKLNAFRSGC_A1",
+        "sensorId": "D2"
+      },
+      "rawMealCaO": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D14"
+      },
+      "rawMealSiO2": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D7"
+      },
+      "rawMealAl2O3": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D8"
+      },
+      "rawMealFe2O3": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D13"
+      },
+      "rawMealLoi": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D214"
+      },
+      "kilnFeedLsf": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D6"
+      },
+      "kilnFeedSm": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D11"
+      },
+      "kilnFeedAm": {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D10"
+      },
+      "rawMixLsf": {
+        "devID": "FLSRAWMILL01",
+        "sensorId": "D6"
+      },
+      "rawMixSm": {
+        "devID": "FLSRAWMILL01",
+        "sensorId": "D11"
+      },
+      "rawMixAm": {
+        "devID": "FLSRAWMILL01",
+        "sensorId": "D10"
+      },
+      "coalAsh": {
+        "devID": "JSWCOAL_A1",
+        "sensorId": "D12"
+      },
+      "pcCoalAsh": {
+        "devID": "JSWCOAL_A1",
+        "sensorId": "D17"
+      },
+      "afrNcv": {
+        "devID": "JSWCOAL_A1",
+        "sensorId": "D22"
+      },
+      "coalNcv": {
+        "devID": "JSWBMBCLRMTR_KC",
+        "sensorId": "D18"
+      },
+      "pcCoalNcv": {
+        "devID": "JSWBMBCLRMTR_PC",
+        "sensorId": "D18"
+      }
+    },
+    "insightAliases": {},
+    "hidden": [
+      {
+        "devID": "JSW_C3S",
+        "sensorId": "D5"
+      }
+    ],
+    "trendExcluded": [],
+    "processTrends": [
+      {
+        "devID": "ABBBHPH_A1",
+        "sensorId": "D63"
+      },
+      {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D154"
+      },
+      {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D155"
+      },
+      {
+        "devID": "ABBKLN_A1",
+        "sensorId": "D156"
+      },
+      {
+        "devID": "ABBKLNAFRSGC_A1",
+        "sensorId": "D2"
+      }
+    ],
+    "labTrends": [
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D18"
+      },
+      {
+        "devID": "JSW_C3S",
+        "sensorId": "D7"
+      },
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D24"
+      },
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D19"
+      },
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D5"
+      },
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D13"
+      },
+      {
+        "devID": "FLSCLINKER",
+        "sensorId": "D10"
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D6"
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D11"
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D10"
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D14"
+      },
+      {
+        "devID": "FLSKILNFEED",
+        "sensorId": "D7"
+      },
+      {
+        "devID": "FLSRAWMILL01",
+        "sensorId": "D6"
+      },
+      {
+        "devID": "FLSCALCINATION",
+        "sensorId": "D16"
+      },
+      {
+        "devID": "FLSCALCINATION",
+        "sensorId": "D15"
+      },
+      {
+        "devID": "FLSCALCINATION",
+        "sensorId": "D17"
+      },
+      {
+        "devID": "JSWCALN_A1",
+        "sensorId": "D0"
+      },
+      {
+        "devID": "JSWCALN_A1",
+        "sensorId": "D1"
+      },
+      {
+        "devID": "JSWCOAL_A1",
+        "sensorId": "D12"
+      },
+      {
+        "devID": "JSWCOAL_A1",
+        "sensorId": "D17"
+      }
+    ],
+    "coolerFanFlows": [],
+    "kilnFilling": null,
+    "specLimits": [
+      {
+        "role": "actualC3S",
+        "lsl": 48,
+        "usl": 52,
+        "basis": "Plant target (quality table): 50 ± 2"
+      },
+      {
+        "role": "predictedC3S",
+        "lsl": 48,
+        "usl": 52,
+        "basis": "Same C3S target"
+      },
+      {
+        "role": "freeLime",
+        "lsl": null,
+        "usl": 1.5,
+        "basis": "Plant target (quality table): < 1.5"
+      },
+      {
+        "role": "clinkerSO3",
+        "lsl": null,
+        "usl": 1,
+        "basis": "Plant target (quality table): < 1.00"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D5"
+        },
+        "lsl": 92,
+        "usl": 95,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D13"
+        },
+        "lsl": 2.2,
+        "usl": 2.3,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D10"
+        },
+        "lsl": 1.3,
+        "usl": 1.5,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D16"
+        },
+        "lsl": 20,
+        "usl": 25,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D14"
+        },
+        "lsl": 6,
+        "usl": 8,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D21"
+        },
+        "lsl": 11,
+        "usl": 13,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D29"
+        },
+        "lsl": 27.5,
+        "usl": 28.5,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCLINKER",
+          "sensorId": "D30"
+        },
+        "lsl": 0.6,
+        "usl": 1,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "role": "kilnFeedLsf",
+        "lsl": 98,
+        "usl": 102,
+        "basis": "Plant target (quality table): 100 ± 2"
+      },
+      {
+        "role": "kilnFeedSm",
+        "lsl": 2.2,
+        "usl": 2.4,
+        "basis": "Plant target (quality table): 2.3 ± 0.1"
+      },
+      {
+        "role": "kilnFeedAm",
+        "lsl": 1.2,
+        "usl": 1.4,
+        "basis": "Plant target (quality table): 1.3 ± 0.1"
+      },
+      {
+        "ref": {
+          "devID": "FLSKILNFEED",
+          "sensorId": "D8"
+        },
+        "lsl": 3.5,
+        "usl": 3.6,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSKILNFEED",
+          "sensorId": "D13"
+        },
+        "lsl": 3,
+        "usl": 3.1,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "role": "rawMixLsf",
+        "lsl": 98,
+        "usl": 102,
+        "basis": "Plant target (quality table): 100 ± 2"
+      },
+      {
+        "role": "rawMixSm",
+        "lsl": 1.8,
+        "usl": 2,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "role": "rawMixAm",
+        "lsl": 0.9,
+        "usl": 1.1,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSRAWMILL01",
+          "sensorId": "D8"
+        },
+        "lsl": 3.5,
+        "usl": 3.6,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSRAWMILL01",
+          "sensorId": "D13"
+        },
+        "lsl": 3,
+        "usl": 3.1,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCALCINATION",
+          "sensorId": "D16"
+        },
+        "lsl": 90,
+        "usl": 94,
+        "basis": "Plant target (quality table)"
+      },
+      {
+        "ref": {
+          "devID": "FLSCALCINATION",
+          "sensorId": "D15"
+        },
+        "lsl": null,
+        "usl": 2,
+        "basis": "Plant target (quality table): < 2.00"
+      },
+      {
+        "ref": {
+          "devID": "FLSCALCINATION",
+          "sensorId": "D17"
+        },
+        "lsl": null,
+        "usl": 980,
+        "basis": "Plant target (quality table): < 980 °C"
+      }
+    ],
+    "binLimits": null,
+    "shifts": null,
+    "c3sRange": {
+      "min": 0,
+      "max": 80
+    },
+    "predictedC3SMax": 80,
+    "dataEnd": null,
+    "shcOptimizerUrl": "https://iosense.io/launchpad/view?id=6ae8242cbe636bd66706b234&entityName=Kiln%20SHC%20Optimization&fromLink=true&isHidden=false"
+  }
+}

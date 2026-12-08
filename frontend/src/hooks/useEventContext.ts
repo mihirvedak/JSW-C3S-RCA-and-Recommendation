@@ -35,7 +35,7 @@ function toSectionError(err: unknown): SectionError {
 
 /** `w` null means nothing to load: no event open, or the event is inside the loaded data. */
 export function useEventContext(w: EventWindow | null, line: LineModel): EventContext {
-  const lineKey = `${line.plant.id}/${line.id}`
+  const lineKey = line.key
   const start = w?.start ?? null
   const end = w?.end ?? null
   const key = start == null || end == null ? null : `${lineKey}|${start}|${end}`

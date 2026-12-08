@@ -20,7 +20,7 @@
  * one has no process compliance rows.
  */
 
-import type { BinLimitRow, BinLimitsSpec, LimitStatus, TphBin } from '../config/clients/types'
+import type { BinLimitRow, BinLimitsSpec, LimitStatus, TphBin } from '../types/config'
 import type { TimestampRow } from './series'
 
 export type BinStatus = 'good' | 'attention' | 'out' | 'nolimits' | 'nodata' | 'unjudged' | 'units'

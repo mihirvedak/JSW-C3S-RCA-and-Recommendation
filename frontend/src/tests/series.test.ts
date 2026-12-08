@@ -48,9 +48,9 @@ describe('toEpochMs', () => {
 })
 
 describe('time-range picker conversion', () => {
-  // Default display zone is Asia/Kolkata (UTC+5:30), so 12:15 local is 06:45 UTC.
+  // Tests run in Asia/Kolkata (UTC+5:30; ICU may name it Asia/Calcutta), so 12:15 local is 06:45 UTC.
   it('reads a picker value as wall-clock time in the display zone', () => {
-    expect(DISPLAY_TIMEZONE).toBe('Asia/Kolkata')
+    expect(['Asia/Kolkata', 'Asia/Calcutta']).toContain(DISPLAY_TIMEZONE)
     expect(wallClockToEpoch('2026-08-28T12:15')).toBe(
       Date.parse('2026-08-28T06:45:00.000Z'),
     )

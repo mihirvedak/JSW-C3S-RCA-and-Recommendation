@@ -23,7 +23,6 @@ import {
   stripSsoTokenFromUrl,
 } from './tokenStore'
 import { exchangeSsoToken } from '../services/apiClient'
-import { BrandLogo } from '../components/BrandLogo'
 
 export function useAuth() {
   const [token, setToken] = useState<string | null>(() => getStoredToken())
@@ -152,7 +151,6 @@ export function LoginGate({
           onSignIn(value)
         }}
       >
-        <BrandLogo large />
 
         <h1>C3S Quality Intelligence</h1>
         <p className="gate__lead">

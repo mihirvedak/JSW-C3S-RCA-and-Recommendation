@@ -110,6 +110,9 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    // Relative asset paths: the static build works wherever the deployer serves it. Pages are chosen
+    // in the query string (?page=settings), so no server rewrite is needed either.
+    base: './',
     plugins: [react()],
     server: { allowedHosts, proxy },
     // `vite preview` does NOT inherit `server.proxy` — it needs its own. Without this

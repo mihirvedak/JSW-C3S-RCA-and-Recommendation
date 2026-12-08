@@ -14,7 +14,7 @@
 
 import type { RcaFinding } from '../services/rcaService'
 import { itemSubject } from '../lib/rcaHighlights'
-import type { Role } from './clients/types'
+import type { Role } from '../types/config'
 import type { LineModel } from './lineModel'
 
 interface Rule {
@@ -53,6 +53,23 @@ const RULES: readonly Rule[] = [
   { match: /\bso3\b|sulph|sulf/i, roles: ['clinkerSO3'] },
   { match: /\bncv\b|calorific/i, roles: ['coalNcv', 'pcCoalNcv', 'afrNcv'] },
 ]
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * The line's own names for roles (`LineConfig.insightAliases`, set in Settings), as rules. They
+ * come before the rules above: a plant's own wording is more specific than the general one.
+ */
+export function aliasRules(aliases: Partial<Record<Role, readonly string[]>>): Rule[] {
+  const out: Rule[] = []
+  for (const [role, names] of Object.entries(aliases) as Array<[Role, readonly string[] | undefined]>) {
+    for (const name of names ?? []) {
+      const t = name.trim()
+      if (t) out.push({ match: new RegExp(`(^|\\W)${escapeRegExp(t)}(\\W|$)`, 'i'), roles: [role] })
+    }
+  }
+  return out
+}
 
 /** A recommendation that advises nothing ("No proportions advised …") names no parameter. */
 const NO_CHANGE = /^no\b.*\b(advised|change)\b/i
@@ -101,8 +118,9 @@ export function relevantParameters(f: RcaFinding, line: LineModel): RelevantPara
     if (!NO_CHANGE.test(r.text.trim())) mentions.push({ label: subject, source: `Recommendation: ${subject}` })
   }
 
+  const rules = [...aliasRules(line.spec.insightAliases), ...RULES]
   for (const { label, source } of mentions) {
-    const rule = RULES.find((r) => r.match.test(label))
+    const rule = rules.find((r) => r.match.test(label))
     if (!rule) continue
     for (const key of line.roleKeys(rule.roles)) add(key, source)
   }

@@ -1,5 +1,5 @@
 /**
- * C3S distribution histogram, drawn with Highcharts.
+ * Distribution histogram, drawn with Highcharts: C3S by default, free lime with its own `xTitle`.
  *
  * Shows one dataset at a time (the caller passes either the actual or the predicted bins);
  * each bar is labelled with its sample count and share of all samples in that dataset.
@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import Highcharts from 'highcharts'
 import { HighchartsReact } from 'highcharts-react-official'
+import '../lib/highchartsTheme'
 import { binLabel } from '../lib/histogram'
 import type { Histogram } from '../lib/histogram'
 
@@ -17,31 +18,37 @@ export function C3SHistogram({
   histogram,
   seriesName,
   color,
+  xTitle = 'C3S (%)',
+  fill = false,
 }: {
   histogram: Histogram
   /** "Actual C3S (Lab)" or "Predicted C3S" — the same names the trend uses. */
   seriesName: string
   color: string
+  /** The quantity the bins measure, e.g. "C3S (%)" or "Free lime (%)". */
+  xTitle?: string
+  /** Grow to the height of the box it sits in (at least 260 px) instead of a fixed 280 px. */
+  fill?: boolean
 }) {
   const options = useMemo<Highcharts.Options>(() => {
     const { bins, total } = histogram
     return {
       chart: {
         type: 'column',
-        height: 280,
+        // Filling: no fixed height, so Highcharts takes its box's and follows it.
+        height: fill ? undefined : 280,
         spacing: [16, 8, 8, 4],
         style: { fontFamily: 'inherit' },
         backgroundColor: 'transparent',
       },
       title: { text: undefined },
-      credits: { enabled: true },
       legend: { enabled: false },
       accessibility: {
         description: `Distribution of ${seriesName} values in percent, ${total} samples.`,
       },
       xAxis: {
         categories: bins.map(binLabel),
-        title: { text: 'C3S (%)', style: { color: COLOR.text, fontSize: '11px' } },
+        title: { text: xTitle, style: { color: COLOR.text, fontSize: '11px' } },
         lineColor: COLOR.grid,
         tickColor: COLOR.grid,
         labels: { style: { color: COLOR.text, fontSize: '10px' } },
@@ -88,13 +95,13 @@ export function C3SHistogram({
       },
       series: [{ type: 'column', name: seriesName, data: bins.map((b) => b.count) }],
     }
-  }, [histogram, seriesName, color])
+  }, [histogram, seriesName, color, xTitle, fill])
 
   return (
     <HighchartsReact
       highcharts={Highcharts}
       options={options}
-      containerProps={{ className: 'histogram__chart' }}
+      containerProps={{ className: `histogram__chart ${fill ? 'histogram__chart--fill' : ''}` }}
     />
   )
 }

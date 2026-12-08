@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { afterCutoff, applyDataEnd, clampEnd, dataEndMs } from '../config/dataWindow'
-import { resolveLine } from '../config/plants'
+import { ADANI, JSW } from './lines'
 import { fetchRange } from '../services/deviceDataService'
 import { processChunkMs } from '../hooks/useDashboardData'
 import { DAY_MS, HOUR_MS } from '../lib/time'
@@ -12,10 +12,10 @@ describe('data cut-off', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('is 28 Aug 2026, 03:00 plant time for Adani, and none for JSW', () => {
-    applyDataEnd(resolveLine({ plantId: 'jsw', lineId: 'kiln' }).plant.dataEnd)
+    applyDataEnd(JSW.dataEndMs)
     expect(dataEndMs()).toBeNull()
     expect(clampEnd(CUTOFF + 1)).toBe(CUTOFF + 1)
-    applyDataEnd(resolveLine({ plantId: 'adani', lineId: 'line1' }).plant.dataEnd)
+    applyDataEnd(ADANI.dataEndMs)
     expect(dataEndMs()).toBe(CUTOFF)
     expect(clampEnd(CUTOFF + 1)).toBe(CUTOFF)
     expect(clampEnd(CUTOFF - 1)).toBe(CUTOFF - 1)

@@ -94,8 +94,8 @@ export const isSensorId: KeepKey = (key) => /^D\d+$/.test(key)
  * preserved — absent stays absent, and is never filled in.
  *
  * Only the keys `keep` accepts are read, and a row left with none is dropped. Live, most rows of a
- * laboratory device are heartbeats ({ time, RSSI: "-1" } every minute, seen for every JSW device on
- * 2026-11-01): kept, they turned a two-month laboratory range into about a million rows.
+ * laboratory device are heartbeats ({ time, RSSI: "-1" } every minute, seen on every laboratory device
+ * of one plant on 2026-11-01; see iosense.md): kept, they turned a two-month laboratory range into about a million rows.
  *
  * `sTime`/`eTime` are epoch milliseconds.
  */
@@ -155,7 +155,7 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 /**
  * One chunk, with the platform's failure modes handled: a gateway error (502/503/504), no response,
- * or a 2xx whose body was cut off (seen live on 2026-10-31 for the JSW DCS and clinker devices: HTTP
+ * or a 2xx whose body was cut off (seen live on 2026-10-31 for one plant's DCS and clinker devices: HTTP
  * 200 with an empty body, and 502 with none). Those are transport failures that depend on the size
  * of the answer, so the chunk is split in half and each half asked for again, down to
  * `MIN_CHUNK_MS`; a half-hour that still fails is retried once and then reported as it is.

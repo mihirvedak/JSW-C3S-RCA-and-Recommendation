@@ -81,3 +81,23 @@ export function histogramSet<K extends string>(
 export function binLabel(bin: HistBin): string {
   return `${bin.from}–${bin.to}`
 }
+
+/** One-point bins normally; half-point bins when the data spans only a few points. */
+export function binWidthFor(values: readonly number[]): number {
+  if (values.length === 0) return 1
+  const span = Math.max(...values) - Math.min(...values)
+  return span < 4 ? 0.5 : 1
+}
+
+/**
+ * Free lime sits in a far narrower range than C3S (about 0.5–3 %), so one-point bins would put
+ * every reading in one or two columns. The width follows the span, in round steps.
+ */
+export function limeBinWidthFor(values: readonly number[]): number {
+  if (values.length === 0) return 0.2
+  const span = Math.max(...values) - Math.min(...values)
+  if (span < 0.5) return 0.05
+  if (span < 1.5) return 0.1
+  if (span < 4) return 0.25
+  return 0.5
+}

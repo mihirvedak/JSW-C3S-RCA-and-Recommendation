@@ -127,7 +127,7 @@ describe('fetchRcaFindings', () => {
       },
     })
 
-    const page = await fetchRcaFindings()
+    const page = await fetchRcaFindings({ insightId: 'INS_test' })
 
     expect(page.findings).toHaveLength(2)
     expect(page.totalCount).toBe(579)
@@ -140,7 +140,7 @@ describe('fetchRcaFindings', () => {
 
   it('reads the recommendations, root causes and outcome off a result', async () => {
     mockFetch({ success: true, data: { data: [WITH_RECOMMENDATIONS], totalCount: 1 } })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
 
     expect(f.direction).toBe('low')
     expect(f.c3s).toBeCloseTo(37.6911, 4)
@@ -168,7 +168,7 @@ describe('fetchRcaFindings', () => {
 
   it('takes the severity from the insight text and invents none', async () => {
     mockFetch({ success: true, data: { data: [WITH_CAUSE, WITH_RECOMMENDATIONS], totalCount: 2 } })
-    const { findings } = await fetchRcaFindings()
+    const { findings } = await fetchRcaFindings({ insightId: 'INS_test' })
     const cause = findings.find((f) => f.id === 'res-cause')!
     const watch = findings.find((f) => f.id === 'res-reco')!
 
@@ -179,7 +179,7 @@ describe('fetchRcaFindings', () => {
 
   it('represents "no action" with the insight\'s own wording', async () => {
     mockFetch({ success: true, data: { data: [NO_ACTION], totalCount: 1 } })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
 
     expect(f.primaryCause).toBeNull()
     expect(f.rootCauses).toEqual([{ label: 'Summary', text: 'No cause beyond the limits', severity: null }])
@@ -189,19 +189,19 @@ describe('fetchRcaFindings', () => {
 
   it('exposes no confidence score, because the insight supplies none', async () => {
     mockFetch({ success: true, data: { data: [WITH_CAUSE], totalCount: 1 } })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
     expect(f).not.toHaveProperty('confidence')
   })
 
   it('sorts newest event first', async () => {
     mockFetch({ success: true, data: { data: [WITH_CAUSE, WITH_RECOMMENDATIONS], totalCount: 2 } })
-    const { findings } = await fetchRcaFindings()
+    const { findings } = await fetchRcaFindings({ insightId: 'INS_test' })
     expect(findings[0].id).toBe('res-reco') // 2026-08-27 is newer than 2026-07-27
   })
 
   it('reads event times as plant-local, so they line up with UTC lab samples', async () => {
     mockFetch({ success: true, data: { data: [WITH_RECOMMENDATIONS], totalCount: 1 } })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
 
     // batch_end 15:15 IST is 09:45Z — exactly the result's own invocationTime.
     expect(f.batchEnd).toBe(Date.parse('2026-08-27T09:45:00.000Z'))
@@ -228,7 +228,7 @@ describe('fetchRcaFindings', () => {
         totalCount: 1,
       },
     })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
     expect(f.recommendations).toEqual([])
     expect(f.rootCauses).toEqual([])
   })
@@ -273,7 +273,7 @@ describe('the "C3S RCA Live" format (INS_c3snandyalrca)', () => {
 
   it('reads the event, says it was run on the lab C3S, and takes the targets its own lime level confirms', async () => {
     mockFetch({ success: true, data: { data: [LIVE], totalCount: 1 } })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
     expect([f.c3s, f.source, f.zone, f.freeLime, f.direction]).toEqual([40.06, 'lab', 'Underlimed', 1.86, 'low'])
     expect(f.eventTime).toBe(Date.parse('2026-04-18T15:27:00+05:30'))
     expect(f.targets).toEqual({
@@ -288,16 +288,35 @@ describe('the "C3S RCA Live" format (INS_c3snandyalrca)', () => {
     expect(f.recommendations).toHaveLength(2)
   })
 
-  it('does not take targets whose lime level the standard form does not reproduce', async () => {
+  it('does not take targets that neither the lime level nor the zone confirms', async () => {
     const off = structuredClone(LIVE)
     off.result.rca.level = 45.0
+    off.result.rca.zone = 'Overlimed'
     mockFetch({ success: true, data: { data: [off], totalCount: 1 } })
-    expect((await fetchRcaFindings()).findings[0].targets).toBeNull()
+    expect((await fetchRcaFindings({ insightId: 'INS_test' })).findings[0].targets).toBeNull()
+  })
+
+  it('takes the targets the insight’s own zone confirms when its level is not a lime level', async () => {
+    // Regenerated insight (2026-11-20): `level` is 0 / 1 and the source names the prediction.
+    const regenerated = structuredClone(LIVE)
+    regenerated.result.rca.level = 1
+    regenerated.result.rca.source = 'predicted C3S (2026 history)'
+    mockFetch({ success: true, data: { data: [regenerated], totalCount: 1 } })
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
+    expect(f.source).toBe('predicted')
+    expect(f.targets).toEqual({
+      c3s: 44,
+      c3sBand: [41.965, 46.035],
+      freeLime: 1.43,
+      freeLimeBand: [0.9299999999999999, 1.93],
+      limeLevelK: 4.071,
+      limeLevelFreeLimeRef: 1.43,
+    })
   })
 
   it('reads an Adani result, which states no source, as run on the prediction', async () => {
     mockFetch({ success: true, data: { data: [WITH_RECOMMENDATIONS], totalCount: 1 } })
-    expect((await fetchRcaFindings()).findings[0].source).toBeNull()
+    expect((await fetchRcaFindings({ insightId: 'INS_test' })).findings[0].source).toBeNull()
   })
 })
 
@@ -307,7 +326,7 @@ describe('malformed and degenerate responses', () => {
       success: true,
       data: { data: [WITH_CAUSE, { _id: 'junk' }, { _id: 'empty', result: {} }], totalCount: 3 },
     })
-    const page = await fetchRcaFindings()
+    const page = await fetchRcaFindings({ insightId: 'INS_test' })
     expect(page.findings).toHaveLength(1)
     expect(page.malformedCount).toBe(2)
   })
@@ -317,7 +336,7 @@ describe('malformed and degenerate responses', () => {
       success: true,
       data: { data: [{ _id: 'bare', result: { rca: { direction: 'high', c3s: 42 } } }], totalCount: 1 },
     })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
 
     expect(f.direction).toBe('high')
     expect(f.eventTime).toBeNull()
@@ -348,7 +367,7 @@ describe('malformed and degenerate responses', () => {
         totalCount: 2,
       },
     })
-    const byId = new Map((await fetchRcaFindings()).findings.map((f) => [f.id, f]))
+    const byId = new Map((await fetchRcaFindings({ insightId: 'INS_test' })).findings.map((f) => [f.id, f]))
 
     expect(byId.get('z')?.zone).toBe('Overlimed')
     expect(byId.get('z')?.rootCauses[0].severity).toBe('watch')
@@ -378,7 +397,7 @@ describe('malformed and degenerate responses', () => {
         totalCount: 1,
       },
     })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
     expect(f.rootCauses.map((c) => [c.label, c.severity])).toEqual([
       ['Cause 1', null],
       ['Watch 1', 'watch'],
@@ -405,25 +424,25 @@ describe('malformed and degenerate responses', () => {
         totalCount: 1,
       },
     })
-    const [f] = (await fetchRcaFindings()).findings
+    const [f] = (await fetchRcaFindings({ insightId: 'INS_test' })).findings
     expect(f.recommendations).toEqual([{ label: 'Good', text: 'Do X.' }])
   })
 
   it('returns an empty page rather than throwing when data is absent', async () => {
     mockFetch({ success: true, data: {} })
-    const page = await fetchRcaFindings()
+    const page = await fetchRcaFindings({ insightId: 'INS_test' })
     expect(page.findings).toEqual([])
     expect(page.totalCount).toBe(0)
   })
 
   it('raises when the insight is unavailable, so the UI can show an error state', async () => {
     mockFetch({ success: false, errors: ['Insight not found'] }, 404)
-    await expect(fetchRcaFindings()).rejects.toBeInstanceOf(ApiError)
+    await expect(fetchRcaFindings({ insightId: 'INS_test' })).rejects.toBeInstanceOf(ApiError)
   })
 
   it('raises on a success:false carried by an HTTP 200', async () => {
     mockFetch({ success: false, errors: ['You Do not have permissions to do so'] }, 200)
-    await expect(fetchRcaFindings()).rejects.toThrow(/permission/i)
+    await expect(fetchRcaFindings({ insightId: 'INS_test' })).rejects.toThrow(/permission/i)
   })
 })
 
@@ -446,7 +465,7 @@ describe('shift summaries in the same insight', () => {
         totalCount: 3,
       },
     })
-    const page = await fetchRcaFindings()
+    const page = await fetchRcaFindings({ insightId: 'INS_test' })
     expect(page.findings.map((f) => f.id)).toEqual(['ev'])
     expect(page.shiftCount).toBe(2)
     expect(page.malformedCount).toBe(0)
@@ -476,7 +495,7 @@ describe('fetchAllRcaFindings', () => {
     const fetchMock = pagedFetch([[WITH_CAUSE], [WITH_RECOMMENDATIONS], [NO_ACTION]], 3)
     vi.stubGlobal('fetch', fetchMock)
 
-    const page = await fetchAllRcaFindings()
+    const page = await fetchAllRcaFindings(undefined, 'INS_test')
 
     expect(fetchMock).toHaveBeenCalledTimes(3)
     expect(page.findings.map((f) => f.id)).toEqual(['res-reco', 'res-cause', 'res-none'])
@@ -486,7 +505,7 @@ describe('fetchAllRcaFindings', () => {
   it('makes one request when everything fits on a page', async () => {
     const fetchMock = pagedFetch([[WITH_CAUSE, NO_ACTION]], 2)
     vi.stubGlobal('fetch', fetchMock)
-    const page = await fetchAllRcaFindings()
+    const page = await fetchAllRcaFindings(undefined, 'INS_test')
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(page.findings).toHaveLength(2)
   })

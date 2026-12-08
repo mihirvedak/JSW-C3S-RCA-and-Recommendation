@@ -1,16 +1,15 @@
 /**
- * The compiled form of a client's line spec: what every hook and component reads.
+ * The compiled form of a line from Settings: what every hook and component reads.
  *
  * Every sensor is addressed by its *key*, `DEVICE:SENSOR` (`sensorKey`). Rows merged from
  * several devices are keyed the same way, so two devices that both have a `D18` never collide
- * (JSW's `FLSCLINKER:D18` is lab C3S, `JSWBMBCLRMTR_KC:D18` is kiln-coal NCV). Nothing here is
+ * (on one plant `D18` is the clinker lab's C3S on one device and kiln-coal NCV on another). Nothing here is
  * ever indexed by a bare D-tag.
  *
  * Roles resolve to keys (`model.role('kilnFeed')`), or null when the client has not mapped
  * them; callers treat null as "this feature is not available on this line".
  */
 
-import { SENSOR_ALIASES } from './sensorAliases'
 import { DEFAULT_SHIFTS } from './shifts'
 import type { ShiftDef } from '../lib/shifts'
 import type {
@@ -19,13 +18,14 @@ import type {
   DeviceSpec,
   GroupSpec,
   KilnFillingSpec,
-  LineSpec,
-  PlantSpec,
+  LineConfig,
+  RcaSectionsSpec,
   Role,
   SensorRef,
   SignalQuality,
-} from './clients/types'
-import { REQUIRED_ROLES } from './clients/types'
+} from '../types/config'
+import { REQUIRED_ROLES } from '../types/config'
+import { parseDataEnd } from './dataWindow'
 
 export type Verification = 'verified' | 'category-only' | 'unverified'
 
@@ -65,18 +65,20 @@ export function splitKey(key: string): SensorRef {
 
 const OTHER: GroupSpec = { id: 'other', label: 'Other' }
 
-/** Predicted C3S above this (%) is not a clinker value. Overridable per line. */
-export const DEFAULT_PREDICTED_C3S_MAX = 50
-
-/** C3S is a share of the clinker: below 0 % or above 80 % is a fault in the reading, not a value. */
-export const DEFAULT_C3S_RANGE = { min: 0, max: 80 } as const
-
 export class LineModel {
-  readonly plant: PlantSpec
-  readonly spec: LineSpec
+  readonly spec: LineConfig
+  /**
+   * Identity for caches and fetch effects: the account and the line, so two accounts' lines with
+   * the same id never share an answer.
+   */
+  readonly key: string
   readonly id: string
   readonly name: string
+  readonly plantName: string
   readonly insightId: string
+  /** The line's data cut-off (epoch ms), or null to load everything. */
+  readonly dataEndMs: number | null
+  readonly shcOptimizerUrl: string | null
   readonly devices: readonly DeviceSpec[]
   readonly labDevices: readonly string[]
   readonly processDevices: readonly string[]
@@ -85,6 +87,12 @@ export class LineModel {
   readonly binLimits: BinLimitsSpec | null
   readonly predictedC3SMax: number
   readonly c3sRange: { min: number; max: number }
+  /** The field of each insight result the Recommendations panel shows; null: automatic. */
+  readonly recommendationKey: string | null
+  /** The optional sections of a row-format RCA card the RCA panel shows. */
+  readonly rcaSections: RcaSectionsSpec
+  /** The parameter groups set up in Settings, each as sensor keys in pick order. */
+  readonly parameterGroups: ReadonlyArray<{ id: string; name: string; keys: readonly string[] }>
 
   private readonly registry = new Map<string, SensorDef>()
   private readonly roles = new Map<Role, string>()
@@ -93,20 +101,27 @@ export class LineModel {
   private readonly fanFlows: readonly string[]
   private readonly deviceLabels = new Map<string, string>()
 
-  constructor(plant: PlantSpec, spec: LineSpec) {
-    this.plant = plant
+  constructor(spec: LineConfig, account: string) {
+    if (!spec.insight) throw new Error(`${spec.id}: no RCA insight is set`)
     this.spec = spec
+    this.key = `${account}/${spec.id}`
     this.id = spec.id
     this.name = spec.name
-    this.insightId = spec.insightId
+    this.plantName = spec.plant
+    this.insightId = spec.insight.insightID
+    this.dataEndMs = parseDataEnd(spec.dataEnd)
+    this.shcOptimizerUrl = spec.shcOptimizerUrl
     this.devices = spec.devices
     this.labDevices = spec.devices.filter((d) => d.kind === 'lab').map((d) => d.devID)
     this.processDevices = spec.devices.filter((d) => d.kind === 'process').map((d) => d.devID)
     this.shifts = spec.shifts ?? DEFAULT_SHIFTS
-    this.kilnFilling = spec.kilnFilling ?? null
-    this.binLimits = spec.binLimits ?? null
-    this.predictedC3SMax = spec.predictedC3SMax ?? DEFAULT_PREDICTED_C3S_MAX
-    this.c3sRange = spec.c3sRange ?? DEFAULT_C3S_RANGE
+    this.kilnFilling = spec.kilnFilling
+    this.binLimits = spec.binLimits
+    this.predictedC3SMax = spec.predictedC3SMax
+    this.c3sRange = spec.c3sRange
+    this.recommendationKey = spec.recommendationKey
+    this.rcaSections = spec.rcaSections
+    this.parameterGroups = spec.parameterGroups.map((g) => ({ id: g.id, name: g.name, keys: g.sensors.map(refKey) }))
 
     for (const d of spec.devices) {
       this.deviceLabels.set(d.devID, d.label)
@@ -114,7 +129,7 @@ export class LineModel {
       const position = new Map<string, number>()
       for (const s of d.sensors) {
         const g = groups.get(s.group) ?? OTHER
-        const name = SENSOR_ALIASES[sensorKey(d.devID, s.id)] ?? s.name
+        const name = s.name
         this.registry.set(sensorKey(d.devID, s.id), {
           key: sensorKey(d.devID, s.id),
           devID: d.devID,
@@ -134,39 +149,35 @@ export class LineModel {
         const g = groups.get(u.group) ?? OTHER
         const n = (position.get(g.id) ?? 0) + 1
         position.set(g.id, n)
-        const alias = SENSOR_ALIASES[sensorKey(d.devID, u.id)] ?? null
         this.registry.set(sensorKey(d.devID, u.id), {
           key: sensorKey(d.devID, u.id),
           devID: d.devID,
           sensorId: u.id,
           kind: d.kind,
-          name: alias,
-          label: alias ?? `${g.label} parameter ${n}`,
+          name: null,
+          label: `${g.label} parameter ${n}`,
           unit: null,
           group: g.id,
           groupLabel: g.label,
-          verification: alias ? 'verified' : 'category-only',
+          verification: 'category-only',
           meaning: null,
           quality: null,
         })
       }
     }
 
+    // A role naming a sensor no device lists is still read (Settings flags it); it is described by
+    // its bare id until the sensor is listed.
     for (const [role, ref] of Object.entries(spec.roles) as Array<[Role, SensorRef | undefined]>) {
-      if (!ref) continue
-      const key = refKey(ref)
-      if (!this.registry.has(key)) {
-        throw new Error(`${plant.id}/${spec.id}: role "${role}" names ${key}, which is not a listed sensor`)
-      }
-      this.roles.set(role, key)
+      if (ref) this.roles.set(role, refKey(ref))
     }
     for (const role of REQUIRED_ROLES) {
-      if (!this.roles.has(role)) throw new Error(`${plant.id}/${spec.id}: required role "${role}" is not mapped`)
+      if (!this.roles.has(role)) throw new Error(`${spec.id}: required role "${role}" is not mapped`)
     }
 
-    this.hidden = new Set((spec.hidden ?? []).map(refKey))
-    this.excluded = new Set((spec.trendExcluded ?? []).map(refKey))
-    this.fanFlows = (spec.coolerFanFlows ?? []).map(refKey)
+    this.hidden = new Set(spec.hidden.map(refKey))
+    this.excluded = new Set(spec.trendExcluded.map(refKey))
+    this.fanFlows = spec.coolerFanFlows.map(refKey)
   }
 
   /* ------------------------------ sensors ------------------------------ */
@@ -289,6 +300,11 @@ export class LineModel {
     return this.need('freeLime')
   }
 
+  /** The model's free lime, when this line has mapped it (optional). */
+  get predictedFreeLime(): string | null {
+    return this.role('predictedFreeLime')
+  }
+
   /** Keys of the roles given, in order, skipping unmapped ones. */
   roleKeys(roles: readonly Role[]): string[] {
     return roles.flatMap((r) => {
@@ -339,6 +355,10 @@ export class LineModel {
   }
 }
 
-export function buildLine(plant: PlantSpec, spec: LineSpec): LineModel {
-  return new LineModel(plant, spec)
+/**
+ * The model for a line that is ready (see `lib/line-readiness.ts`): an RCA insight and the three
+ * required roles. Throws for a line that is not, so callers check readiness first.
+ */
+export function buildLine(spec: LineConfig, account: string): LineModel {
+  return new LineModel(spec, account)
 }

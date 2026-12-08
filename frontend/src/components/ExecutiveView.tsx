@@ -1,20 +1,24 @@
 /**
- * Executive View — the management summary.
- *
- * Laid out as in the reference sketch:
+ * Executive View — the management summary, as a 2 × 2 grid of charts over a row of two tables:
  *
  *   left column                          right column
- *   ─ C3S distribution (actual|pred)     ─ Actual vs predicted C3S trend
- *   ─ Specification compliance table     ─ Last two completed shifts
+ *   ─ C3S distribution (actual|pred)     ─ free lime distribution (live|pred)
+ *   ─ actual vs predicted C3S trend      ─ predicted vs live free lime trend
+ *   ─ last two completed shifts          ─ specification compliance table
  *
- * Everything is driven by the same global time selection and the same loaded data as the
- * analysis tab (`d`), so the histogram, trend and compliance table always describe the
- * range shown in the time picker. Only the shift recommendations load their own data, for
- * the shift windows themselves.
+ * Each distribution has its own two-way toggle and sample count, binned with the shared
+ * histogram helper at a width chosen per measure (C3S and free lime have very different ranges).
+ * Charts in a row are one size, so the columns read as a pair; the compliance table is capped to
+ * the shifts beside it and scrolls inside its panel.
+ *
+ * Everything but the shift cards is driven by the same global time selection and the same loaded
+ * data as the analysis tab (`d`). Only the shift recommendations load their own data, for the shift
+ * windows themselves.
  */
 
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { Badge, EmptyState, LoadingState, Panel } from './primitives'
+import { Dropdown } from './ui/Dropdown'
 import { ComplianceTable } from './ComplianceTable'
 import type { ComplianceRow } from '../lib/compliance'
 import { binCompliance } from '../lib/binCompliance'
@@ -24,7 +28,7 @@ import { specRows } from '../config/specLimits'
 import { refKey } from '../config/lineModel'
 import type { ClinkerTargets } from '../services/rcaService'
 import { compliance, limitsAreOrdered } from '../lib/compliance'
-import { histogramSet } from '../lib/histogram'
+import { binWidthFor, histogramSet, limeBinWidthFor } from '../lib/histogram'
 import { extractSeries } from '../lib/series'
 import { formatFull } from '../lib/time'
 import { lastCompletedShifts, useShiftReports } from '../hooks/useShiftReports'
@@ -32,14 +36,16 @@ import { formatDay, rcaDays } from '../lib/rcaDays'
 import { clampEnd } from '../config/dataWindow'
 import { PROCESS_THIN_ABOVE_MS } from '../hooks/useDashboardData'
 import type { DashboardData } from '../hooks/useDashboardData'
+import { ROLE_LABELS } from '../lib/line-readiness'
 
-// Highcharts is the largest dependency, so the two charts load on demand.
+// Highcharts is the largest dependency, so the charts load on demand.
 const C3STimeline = lazy(() =>
   import('./C3STimeline').then((m) => ({ default: m.C3STimeline })),
 )
 const C3SHistogram = lazy(() =>
   import('./C3SHistogram').then((m) => ({ default: m.C3SHistogram })),
 )
+const FreeLimeTrend = lazy(() => import('./FreeLimeTrend').then((m) => ({ default: m.FreeLimeTrend })))
 
 type Dataset = 'actual' | 'predicted'
 
@@ -48,18 +54,20 @@ const DATASETS: ReadonlyArray<{ id: Dataset; label: string; color: string }> = [
   { id: 'predicted', label: 'Predicted', color: '#0f9b74' },
 ]
 
-/** One-point bins normally; half-point bins when the data spans only a few points. */
-function binWidthFor(values: readonly number[]): number {
-  if (values.length === 0) return 1
-  const span = Math.max(...values) - Math.min(...values)
-  return span < 4 ? 0.5 : 1
-}
+/** The free lime pair, in the same two colours the trends use (--c-actual / --c-pred). */
+type LimeDataset = 'live' | 'predicted'
+
+const LIME_DATASETS: ReadonlyArray<{ id: LimeDataset; label: string; color: string }> = [
+  { id: 'live', label: 'Live', color: '#1f6fd0' },
+  { id: 'predicted', label: 'Predicted', color: '#0f9b74' },
+]
 
 const noop = () => {}
 
 export function ExecutiveView({ d, now, targets }: { d: DashboardData; now: number; targets: ClinkerTargets | null }) {
   const line = d.line
   const [dataset, setDataset] = useState<Dataset>('actual')
+  const [limeDataset, setLimeDataset] = useState<LimeDataset>('live')
 
   /* ---------------- histogram ---------------- */
 
@@ -72,6 +80,22 @@ export function ExecutiveView({ d, now, targets }: { d: DashboardData; now: numb
   const active = DATASETS.find((x) => x.id === dataset) as (typeof DATASETS)[number]
   const activeHist = hist[dataset]
   const seriesName = line.label(dataset === 'actual' ? line.actualC3S : line.predictedC3S)
+
+  /* ---------------- free lime ---------------- */
+
+  const limeHist = useMemo(() => {
+    const live = d.liveFreeLime.map((p) => p.v)
+    const predicted = d.predictedFreeLime.map((p) => p.v)
+    return histogramSet({ live, predicted }, limeBinWidthFor([...live, ...predicted]))
+  }, [d.liveFreeLime, d.predictedFreeLime])
+
+  const limeActive = LIME_DATASETS.find((x) => x.id === limeDataset) as (typeof LIME_DATASETS)[number]
+  const limeActiveHist = limeHist[limeDataset]
+  const predictedLimeKey = line.predictedFreeLime
+  const limeKey = limeDataset === 'live' ? line.freeLime : predictedLimeKey
+  const limeSeriesName = limeKey ? line.label(limeKey) : ROLE_LABELS.predictedFreeLime
+  // The insight's free lime band and target, as on the analysis tab; null when it gave none.
+  const limeBand = targets ? { low: targets.freeLimeBand[0], high: targets.freeLimeBand[1] } : null
 
   /* ---------------- compliance ---------------- */
 
@@ -189,8 +213,8 @@ export function ExecutiveView({ d, now, targets }: { d: DashboardData; now: numb
   const shiftLoading = shifts.loading || d.rcaLoading
 
   return (
-    <div className="exec">
-      <div className="exec__col">
+    <>
+      <div className="exec exec--charts">
         <Panel
           title="C3S Distribution"
           actions={
@@ -217,33 +241,57 @@ export function ExecutiveView({ d, now, targets }: { d: DashboardData; now: numb
           ) : activeHist.total === 0 ? (
             <EmptyState
               message={`No ${active.label.toLowerCase()} C3S samples in the selected range.`}
-              hint="Pick a longer range, or one of the “Last …” ranges, which end at the newest data."
+              hint={`${seriesName} is ${dataset === 'actual' ? line.actualC3S : line.predictedC3S}. Pick a longer range, or one of the “Last …” ranges, which end at the newest data.`}
             />
           ) : (
             <Suspense fallback={<LoadingState message="Loading chart…" />}>
-              <C3SHistogram histogram={activeHist} seriesName={seriesName} color={active.color} />
+              <C3SHistogram histogram={activeHist} seriesName={seriesName} color={active.color} fill />
             </Suspense>
           )}
         </Panel>
 
-        <Panel title="Specification Compliance">
-          {d.labLoading ? (
-            <LoadingState message="Loading laboratory readings…" />
-          ) : (
+        <Panel
+          title="Free Lime Distribution"
+          actions={
             <>
-              <ComplianceTable rows={rows} thresholds={line.binLimits?.thresholds ?? null} />
-              {line.binLimits == null ? (
-                <p className="muted small">
-                  No kiln-feed bin limit table is configured for {line.plant.name}, so no process parameter is
-                  judged here. Laboratory rows without plant limits use the RCA insight&rsquo;s own target bands.
-                </p>
-              ) : null}
+              <Badge tone="info">n = {limeActiveHist.total}</Badge>
+              <div className="toggle" role="group" aria-label="Free lime dataset">
+                {LIME_DATASETS.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    className={`toggle__btn ${limeDataset === x.id ? 'is-active' : ''}`}
+                    aria-pressed={limeDataset === x.id}
+                    onClick={() => setLimeDataset(x.id)}
+                  >
+                    {x.label}
+                  </button>
+                ))}
+              </div>
             </>
+          }
+        >
+          {d.labLoading ? (
+            <LoadingState message="Loading free lime history…" />
+          ) : limeActiveHist.total === 0 ? (
+            limeKey == null ? (
+              <EmptyState
+                message={`${ROLE_LABELS.predictedFreeLime} is not mapped for ${line.name}.`}
+                hint="The account's master user maps it in Settings → Roles. Until then the live (laboratory) free lime is shown."
+              />
+            ) : (
+              <EmptyState
+                message={`No ${limeActive.label.toLowerCase()} free lime readings in the selected range.`}
+                hint={`${limeSeriesName} is ${limeKey}. Pick a longer range, or one of the “Last …” ranges, which end at the newest data.`}
+              />
+            )
+          ) : (
+            <Suspense fallback={<LoadingState message="Loading chart…" />}>
+              <C3SHistogram histogram={limeActiveHist} seriesName={limeSeriesName} color={limeActive.color} xTitle="Free lime (%)" fill />
+            </Suspense>
           )}
         </Panel>
-      </div>
 
-      <div className="exec__col">
         <Panel title="Actual vs Predicted C3S">
           {d.labLoading ? (
             <LoadingState message="Loading C3S history…" />
@@ -258,40 +306,86 @@ export function ExecutiveView({ d, now, targets }: { d: DashboardData; now: numb
                 windowEnd={d.windowEnd}
                 selectedTime={null}
                 onSelect={noop}
+                fill
               />
             </Suspense>
           )}
         </Panel>
 
-        <Panel
-          title={picked ? `Shifts on ${formatDay(picked.day)}` : 'Last Two Completed Shifts'}
-          actions={
-            <select
-              className="field__input shift-day"
-              aria-label="Show the shifts of a day with RCA results"
-              value={picked ? picked.key : 'last'}
-              onChange={(e) => setShiftDay(e.target.value)}
-              disabled={d.rcaLoading || days.length === 0}
-            >
-              <option value="last">Last two completed</option>
-              {days.map((x) => (
-                <option key={x.key} value={x.key}>
-                  {formatDay(x.day)} · {x.events} RCA event{x.events === 1 ? '' : 's'}
-                  {x.summaries ? ` · ${x.summaries} shift summar${x.summaries === 1 ? 'y' : 'ies'}` : ''}
-                </option>
-              ))}
-            </select>
-          }
-        >
-          <ShiftRecommendations
-            reports={shifts.reports}
-            loading={shiftLoading}
-            error={shiftError}
-            summaries={d.rcaShifts}
-            dayMode={picked != null}
-          />
+        <Panel title="Predicted vs Live Free Lime">
+          {d.labLoading ? (
+            <LoadingState message="Loading free lime history…" />
+          ) : (
+            <Suspense fallback={<LoadingState message="Loading chart…" />}>
+              <FreeLimeTrend
+                predicted={d.predictedFreeLime}
+                live={d.liveFreeLime}
+                matched={d.matchedFreeLime}
+                band={limeBand}
+                target={targets?.freeLime ?? null}
+                windowStart={d.windowStart}
+                windowEnd={d.windowEnd}
+                selectedTime={null}
+                fill
+              />
+            </Suspense>
+          )}
         </Panel>
       </div>
-    </div>
+
+      <div className="exec exec--bottom">
+        <div className="exec__col">
+          <Panel
+            title={picked ? `Shifts on ${formatDay(picked.day)}` : 'Last Two Completed Shifts'}
+            actions={
+              <Dropdown
+                className="shift-day"
+                ariaLabel="Show the shifts of a day with RCA results"
+                value={picked ? picked.key : 'last'}
+                onChange={setShiftDay}
+                disabled={d.rcaLoading || days.length === 0}
+                searchPlaceholder="Find a day…"
+                options={[
+                  { value: 'last', label: 'Last two completed' },
+                  ...days.map((x) => ({
+                    value: x.key,
+                    label: `${formatDay(x.day)} · ${x.events} RCA event${x.events === 1 ? '' : 's'}${
+                      x.summaries ? ` · ${x.summaries} shift summar${x.summaries === 1 ? 'y' : 'ies'}` : ''
+                    }`,
+                  })),
+                ]}
+              />
+            }
+          >
+            <ShiftRecommendations
+              reports={shifts.reports}
+              loading={shiftLoading}
+              error={shiftError}
+              summaries={d.rcaShifts}
+              dayMode={picked != null}
+            />
+          </Panel>
+        </div>
+
+        {/* Scrolls inside the panel so the table ends level with the shifts beside it. */}
+        <div className="exec__col exec__cap">
+          <Panel title="Specification Compliance" className="panel--scroll panel--table">
+            {d.labLoading ? (
+              <LoadingState message="Loading laboratory readings…" />
+            ) : (
+              <>
+                <ComplianceTable rows={rows} thresholds={line.binLimits?.thresholds ?? null} />
+                {line.binLimits == null ? (
+                  <p className="muted small">
+                    No kiln-feed bin limit table is configured for {line.plantName}, so no process parameter is
+                    judged here. Laboratory rows without plant limits use the RCA insight&rsquo;s own target bands.
+                  </p>
+                ) : null}
+              </>
+            )}
+          </Panel>
+        </div>
+      </div>
+    </>
   )
 }

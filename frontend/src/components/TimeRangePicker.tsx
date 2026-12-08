@@ -265,7 +265,7 @@ export function TimeRangePicker({
 
   return (
     <div className="trp" ref={rootRef}>
-      <span className="trp__label" id="trp-label">
+      <span className="trp__label" id={`${uid}-label`}>
         Time Range:
       </span>
 
@@ -275,11 +275,11 @@ export function TimeRangePicker({
         className="trp__trigger"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-labelledby="trp-label trp-value"
+        aria-labelledby={`${uid}-label ${uid}-value`}
         onClick={() => setOpen((o) => !o)}
       >
         <CalendarIcon />
-        <span id="trp-value" className="trp__value">
+        <span id={`${uid}-value`} className="trp__value">
           {triggerText}
         </span>
         <Chevron dir="down" />

@@ -33,9 +33,17 @@
   --c-info: #2563a8;
   --c-info-bg: #e9f1fb;
 
+  /* Interaction */
+  --c-hover: #f1f4f9;                      /* row / option under the pointer */
+  --c-focus: var(--c-brand);               /* focus ring */
+  --c-focus-tint: rgba(11, 77, 162, 0.14); /* soft ring round an open or focused control */
+  --c-brand-hover: #09407f;
+
   --radius: 10px;
   --radius-sm: 6px;
+  --radius-xs: 4px;
   --shadow-card: 0 1px 2px rgba(15, 27, 45, 0.05);
+  --shadow-pop: 0 8px 26px rgba(15, 27, 45, 0.16); /* popovers: dropdown list, time picker */
 
   --sp-1: 4px;
   --sp-2: 8px;
@@ -43,6 +51,29 @@
   --sp-4: 16px;
   --sp-5: 24px;
   --sp-6: 32px;
+
+  /*
+   * One control height. Every button, segmented toggle, dropdown, text field and the time
+   * picker is `--ctl-h` tall; the compact variants (`.btn--sm`, `.dd--sm`) are `--ctl-h-sm`.
+   * A panel header fits one control row, so side-by-side panels keep one header height.
+   */
+  --ctl-h: 32px;
+  --ctl-h-sm: 28px;
+  --ctl-px: 12px;
+  --ctl-font: 13px;
+  --panel-head-h: 52px;
+
+  /*
+   * Insets. A panel's header and body share `--inset`, so the title and the content start on
+   * one edge. A card inside a panel (the only nesting allowed: panel → card) pads by
+   * `--inset-card`, and cards in a group sit `--gap-card` apart.
+   */
+  --inset: var(--sp-4);
+  --inset-card: var(--sp-3);
+  --gap-card: var(--sp-3);
+
+  --z-pop: 150; /* above the app bar (20), pickers (40), dialogs (80, 100); below toasts (200) */
+  --dur-fast: 0.12s;
 }
 
 * { box-sizing: border-box; }
@@ -121,58 +152,26 @@ code {
   z-index: 20;
 }
 
-.appbar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-}
-
-.brand {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-  padding-right: var(--sp-4);
-  border-right: 1px solid var(--c-border);
-}
-
-.brand--lg { border: 0; padding: 0; align-items: center; }
-
-/* The supplied logo, trimmed to its artwork. Tall enough that "Cement" stays legible. */
-.brand__logo { display: block; height: 44px; width: auto; }
-.brand--lg .brand__logo { height: 96px; }
-@media (max-width: 760px) {
-  .brand__logo { height: 36px; }
-}
-
-/* A plant that has supplied no logo yet: its name, set like a mark. */
-.brand__wordmark {
-  display: block;
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  color: var(--c-brand);
-  white-space: nowrap;
-}
-.brand--lg .brand__wordmark { font-size: 30px; }
-
-.appbar__plant {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--c-ink-3);
-}
-
+/* The kiln line's name, with its plant under it. A long name is cut with an ellipsis (full name on hover). */
+.appbar__titles { min-width: 0; max-width: min(420px, 40vw); }
 .appbar__titles h1 {
   margin: 0;
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.3px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .appbar__titles p {
   margin: 2px 0 0;
   font-size: 12px;
   color: var(--c-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Plant, line and time range, above each view's content. */
@@ -190,8 +189,6 @@ code {
 .scopebar .trp__pop { left: 0; right: auto; }
 
 .field { display: flex; flex-direction: column; gap: 3px; }
-/* The plant and line selects have a single option each; they need no more room than that. */
-.scopebar .field__input { min-width: 112px; }
 
 .field__label {
   font-size: 11px;
@@ -199,74 +196,45 @@ code {
   font-weight: 500;
 }
 
-.field__input {
-  appearance: none;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border-strong);
-  border-radius: var(--radius-sm);
-  padding: 7px 28px 7px 10px;
-  font: inherit;
-  font-size: 13px;
-  color: var(--c-ink);
-  min-width: 140px;
-  background-image: linear-gradient(45deg, transparent 50%, var(--c-ink-3) 50%),
-    linear-gradient(135deg, var(--c-ink-3) 50%, transparent 50%);
-  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-}
-
-.field__input:disabled { background-color: var(--c-surface-2); color: var(--c-ink-2); }
-.field__input:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 1px; }
-
-.appbar__status { display: flex; align-items: center; gap: var(--sp-3); margin-left: auto; }
-
-.appbar__clock { display: flex; align-items: center; gap: var(--sp-2); }
-
-.appbar__clock > div { display: flex; flex-direction: column; line-height: 1.35; }
-.appbar__clock-label { font-size: 11px; color: var(--c-ink-3); }
-.appbar__clock strong { font-size: 12px; font-weight: 600; }
-.appbar__refreshed { font-size: 11px; color: var(--c-ink-3); }
-
-.dot-live {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-ok);
-  box-shadow: 0 0 0 3px var(--c-ok-bg);
-  flex: none;
-}
-.dot-live.is-stale { background: var(--c-high); box-shadow: 0 0 0 3px var(--c-high-bg); }
+/* Refresh and Settings, at the bar's right end. */
+.appbar__actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
 
 /* ---------------------------- Buttons ---------------------------- */
 
 .btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ctl-h);
   border: 1px solid var(--c-border-strong);
   background: var(--c-surface);
   color: var(--c-ink);
   border-radius: var(--radius-sm);
-  padding: 7px 12px;
+  padding: 0 var(--ctl-px);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--ctl-font);
+  line-height: 1.25;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 .btn:hover:not(:disabled) { background: var(--c-surface-2); border-color: var(--c-ink-3); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 1px; }
+.btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
 
-.btn--sm { padding: 5px 10px; font-size: 12px; }
+.btn--sm { min-height: var(--ctl-h-sm); padding: 0 10px; font-size: 12px; }
 .btn--ghost { border-color: transparent; background: transparent; color: var(--c-ink-2); }
-.btn--icon { padding: 7px 10px; line-height: 0; display: inline-flex; align-items: center; }
+.btn--icon { width: var(--ctl-h); padding: 0; line-height: 0; }
+.btn--icon.btn--sm { width: var(--ctl-h-sm); }
 .btn--primary {
   background: var(--c-brand);
   border-color: var(--c-brand);
   color: #fff;
   font-weight: 600;
-  padding: 10px 16px;
+  padding: 0 var(--sp-4);
 }
-.btn--primary:hover:not(:disabled) { background: #09407f; border-color: #09407f; }
+.btn--primary:hover:not(:disabled) { background: var(--c-brand-hover); border-color: var(--c-brand-hover); }
 
 .spin { display: inline-block; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -303,7 +271,8 @@ code {
   align-items: center;
   gap: var(--sp-2);
   min-width: 176px;
-  padding: 7px 10px;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-2) 0 10px;
   border: 1px solid var(--c-border-strong);
   border-radius: var(--radius-sm);
   background: var(--c-surface);
@@ -314,7 +283,7 @@ code {
   cursor: pointer;
 }
 .trp__trigger:hover { border-color: var(--c-ink-3); }
-.trp__trigger[aria-expanded='true'] { border-color: var(--c-brand); }
+.trp__trigger[aria-expanded='true'] { border-color: var(--c-brand); box-shadow: 0 0 0 3px var(--c-focus-tint); }
 .trp__trigger:focus-visible,
 .trp__preset:focus-visible,
 .trp__day:focus-visible,
@@ -348,7 +317,7 @@ code {
   background: var(--c-surface);
   border: 1px solid var(--c-border-strong);
   border-radius: var(--radius);
-  box-shadow: 0 8px 26px rgba(15, 27, 45, 0.16);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
 
@@ -407,7 +376,8 @@ code {
 }
 .trp__field input {
   width: 100%;
-  padding: 6px 9px;
+  height: var(--ctl-h);
+  padding: 0 9px;
   border: 1px solid var(--c-border-strong);
   border-radius: var(--radius-sm);
   background: var(--c-surface);
@@ -516,7 +486,8 @@ code {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
+  min-height: var(--panel-head-h);
+  padding: 10px var(--inset);
   border-bottom: 1px solid var(--c-border);
 }
 
@@ -530,7 +501,7 @@ code {
 }
 
 .panel__actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
-.panel__body { padding: var(--sp-4); }
+.panel__body { padding: var(--inset); }
 
 .grid { display: grid; gap: var(--sp-4); }
 .grid--2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
@@ -653,13 +624,19 @@ code {
 
 /* ---------------------------- RCA ---------------------------- */
 
-.rca { display: flex; flex-direction: column; gap: var(--sp-4); }
+/*
+ * Nesting is panel → card, never deeper. Every card inside a panel (RCA summary and sections,
+ * recommendation rows, shift cards, trend and laboratory cards) has the same 1px border, radius and
+ * `--inset-card` padding, and cards in a group sit `--gap-card` apart, so their edges line up
+ * across panels. Anything inside a card is separated by a divider or an indent, not another box.
+ */
+.rca { display: flex; flex-direction: column; gap: var(--gap-card); }
 
 .rca__summary {
   background: var(--c-surface-2);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
-  padding: var(--sp-3);
+  padding: var(--inset-card);
 }
 
 .rca__summary-main { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
@@ -679,7 +656,7 @@ code {
 .rca__section {
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
-  padding: var(--sp-3);
+  padding: var(--inset-card);
 }
 .rca__section h4 {
   margin: 0 0 var(--sp-2);
@@ -719,8 +696,10 @@ code {
 
 .etrend { display: flex; flex-direction: column; gap: var(--sp-4); }
 
-.etrend__bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-4); }
-.etrend__picker .field__input { min-width: 260px; max-width: 100%; }
+/* The event picker and the figures beside it share a top edge: every label on one line. */
+.etrend__bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-4); }
+.etrend__picker > .field__label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--c-ink-3); font-weight: 400; }
+.etrend__picker .dd { width: 340px; max-width: 100%; }
 .etrend__meta {
   flex: 1;
   display: grid;
@@ -764,12 +743,13 @@ code {
 .etrend__table thead th:first-child { background: var(--c-surface-2); }
 .etrend__param { font-weight: 620; color: var(--c-ink); }
 .etrend__table td strong { display: block; font-size: 13px; font-weight: 650; }
-.etrend__time { display: block; font-size: 10.5px; color: var(--c-ink-3); white-space: nowrap; }.etrend__grid, .ltrend__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.etrend__time { display: block; font-size: 10.5px; color: var(--c-ink-3); white-space: nowrap; }.etrend__grid, .ltrend__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-card); margin-bottom: var(--sp-3); }
 @media (max-width: 1280px) {.etrend__grid, .ltrend__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}.etrend__card, .ltrend__card {
+}
+.etrend__card, .ltrend__card {
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
-  padding: var(--sp-3);
+  padding: var(--inset-card);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -812,7 +792,7 @@ code {
 @media (max-width: 760px) {.etrend__grid, .ltrend__grid { grid-template-columns: minmax(0, 1fr); }
   /* Its own row: the responsive `.field { flex: 1 }` further down would share it with the summary. */
   .etrend__bar .etrend__picker { flex: 1 1 100%; }
-  .etrend__picker .field__input { width: 100%; min-width: 0; }
+  .etrend__picker .dd { width: 100%; min-width: 0; }
   .etrend__table th,
   .etrend__table td { padding: 6px 8px; }
   .etrend__table tbody th { min-width: 128px; }
@@ -850,12 +830,12 @@ code {
 .lab__tab-name { font-size: 12px; font-weight: 600; }
 .lab__tab-range { font-size: 10px; opacity: 0.75; }
 
-.lab__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: var(--sp-2); }
+.lab__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: var(--gap-card); }
 
 .lab-cell {
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
-  padding: var(--sp-2) var(--sp-3);
+  padding: 10px var(--inset-card);
   background: var(--c-surface-2);
   min-width: 0;
 }
@@ -885,9 +865,10 @@ code {
 .process__list { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 
 .process__search {
+  height: var(--ctl-h);
   border: 1px solid var(--c-border-strong);
   border-radius: var(--radius-sm);
-  padding: 7px 10px;
+  padding: 0 10px;
   font: inherit;
   font-size: 13px;
 }
@@ -950,29 +931,51 @@ code {
 
 .process__detail { min-width: 0; }
 
-.process__detail-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  flex-wrap: wrap;
-  margin-bottom: var(--sp-3);
-}
-.process__detail-head h3 { margin: 0; font-size: 14px; font-weight: 650; }
-.process__detail-ref { font-size: 11px; color: var(--c-ink-3); }
-
-.process__detail-value { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
-.process__detail-value strong { font-size: 22px; font-weight: 670; }
-.process__unit { font-size: 11px; color: var(--c-ink-3); }
-.process__detail-time { font-size: 11px; color: var(--c-ink-3); }
-
-.trend__svg { width: 100%; height: 150px; display: block; }
-.trend__grid { stroke: var(--c-border); vector-effect: non-scaling-stroke; }
-.trend__ytick { fill: var(--c-ink-3); font-size: 9px; text-anchor: end; }
-.trend__xtick { fill: var(--c-ink-3); font-size: 9px; }
-.trend__line { fill: none; stroke: var(--c-brand); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.trend__marker { stroke: var(--c-low); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .trend__empty { font-size: 12px; color: var(--c-ink-3); padding: var(--sp-4) 0; }
+
+/* Trends with nothing in the window: one card naming them all, under the grid of trends with data. */
+.trend-missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding: var(--inset-card);
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+}
+.trend-missing__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+.trend-missing__count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--c-border);
+  color: var(--c-ink-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.trend-missing__list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.trend-missing__list li {
+  padding: 1px 8px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface);
+  font-size: 11.5px;
+  color: var(--c-ink-2);
+  cursor: help;
+}
+.trend-missing--all { padding-block: var(--sp-4); }
 
 /* ---------------------------- Login gate ---------------------------- */
 
@@ -1004,9 +1007,10 @@ code {
 .gate__field { width: 100%; display: flex; flex-direction: column; gap: 5px; text-align: left; }
 .gate__field span { font-size: 12px; font-weight: 600; color: var(--c-ink-2); }
 .gate__field input {
+  height: 40px;
   border: 1px solid var(--c-border-strong);
   border-radius: var(--radius-sm);
-  padding: 9px 11px;
+  padding: 0 11px;
   font: inherit;
   font-size: 13px;
 }
@@ -1015,7 +1019,7 @@ code {
 .gate__error { margin: 0; font-size: 12px; color: var(--c-low); }
 .gate__hint { margin: 0; font-size: 11px; color: var(--c-ink-3); }
 
-.gate .btn--primary { width: 100%; }
+.gate .btn--primary { width: 100%; min-height: 40px; }
 
 /* ---------------------------- Responsive ---------------------------- */
 
@@ -1025,9 +1029,9 @@ code {
 
   .appbar { gap: var(--sp-3); }
   .scopebar { padding: var(--sp-3); }
-  .appbar__status { width: 100%; justify-content: space-between; }
-  .field__input { min-width: 0; width: 100%; }
+  .appbar__titles { max-width: none; flex: 1 1 0; }
   .field { flex: 1; min-width: 120px; }
+  .field .dd { width: 100%; min-width: 0; }
   .app__main { padding: var(--sp-3); }
   .panel__body { padding: var(--sp-3); }
 }
@@ -1066,20 +1070,63 @@ code {
 }
 
 /* The analysis tab keeps its own vertical rhythm now that it sits inside a tab panel. */
-.analysis { display: flex; flex-direction: column; gap: var(--sp-4); }
+.analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  /*
+   * The height of one chart box. The two charts are this tall whatever the RCA beside them says:
+   * a long analysis must not stretch them. Each chart keeps a little over 320 px of plot.
+   */
+  --chart-box: 540px;
+}
 
-/* C3S Analysis layout: timeline, then trend + events | RCA + recommendations, then full width. */
+/*
+ * C3S and Free Lime Analysis layout: timeline, then the C3S and free lime trends | RCA over
+ * recommendations, then laboratory quality full width. The row has a definite height (two chart
+ * boxes and the gap between them), so nothing inside either column can stretch it.
+ */
 .analysis__main {
   display: grid;
   grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-rows: calc(2 * var(--chart-box) + var(--sp-4));
   gap: var(--sp-4);
   align-items: stretch;
 }
 .analysis__col { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-/* The last panel of each column runs to the row's bottom, so both columns end level. */
-.analysis__col > .panel:last-child { flex: 1; }
+/* Left: the two chart panels, one fixed box each; each chart fills its box. */
+.analysis__col--charts { display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; }
+.analysis__col--charts > .panel { min-height: 0; }
+.analysis__col--charts > .panel > .panel__body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.analysis__col--charts > .panel > .panel__body > .state { flex: 1; justify-content: center; }
+/*
+ * Right: the RCA over its recommendations. Each panel is as tall as its content, so neither carries
+ * a block of empty white: the column ends where they do, never past the two charts. When the two do
+ * not fit beside the charts, they share the height in proportion to their content and each scrolls
+ * inside its own box.
+ */
+.analysis__col--rca { display: flex; flex-direction: column; align-self: start; max-height: 100%; }
+.analysis__col--rca > .panel { flex: 0 1 auto; min-height: 0; }
+.analysis__col--rca > .panel:first-child { min-height: 240px; }
+.analysis__col--rca > .panel:last-child { min-height: 200px; }
+.analysis__col--rca > .panel > .panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.timeline--fill { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.timeline--fill .timeline__chart { flex: 1 1 0; height: 0; min-height: 300px; overflow: hidden; }
+
 @media (max-width: 1180px) {
-  .analysis__main { grid-template-columns: minmax(0, 1fr); }
+  .analysis__main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .analysis__col--charts { grid-template-rows: var(--chart-box) var(--chart-box); }
+  .analysis__col--rca { max-height: none; }
+  .analysis__col--rca > .panel > .panel__body { max-height: 70vh; }
 }
 .panel--tight .panel__body { padding: var(--sp-3) var(--sp-4); }
 
@@ -1229,7 +1276,7 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 
 .rca__problem {
   margin: 0;
-  padding: 8px 10px;
+  padding: var(--inset-card);
   font-size: 12.5px;
   line-height: 1.5;
   background: var(--c-surface-2);
@@ -1244,10 +1291,10 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 .rca__params td { white-space: nowrap; padding-left: var(--sp-3); }
 .rca__param-why { display: block; font-size: 10.5px; font-weight: 400; color: var(--c-ink-3); }
 
-.rec { display: flex; flex-direction: column; gap: var(--sp-3); }
+.rec { display: flex; flex-direction: column; gap: var(--gap-card); }
 .rec__none {
   margin: 0;
-  padding: 8px 10px;
+  padding: var(--inset-card);
   font-size: 13px;
   background: var(--c-ok-bg);
   border: 1px solid #bfe5d3;
@@ -1255,7 +1302,7 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
   color: #0a5c43;
 }
 .rec__actions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.rec__action { padding: 8px 10px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
+.rec__action { padding: var(--inset-card); border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
 .rec__action.is-hold { background: var(--c-surface-2); }
 .rec__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px var(--sp-3); }
 .rec__param { font-size: 13px; font-weight: 650; }
@@ -1288,7 +1335,8 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
   align-items: center;
   gap: 2px;
   margin-top: 6px;
-  padding: 4px 10px;
+  min-height: var(--ctl-h-sm);
+  padding: 2px 10px;
   border: 1px solid var(--c-brand);
   border-radius: var(--radius-sm);
   color: var(--c-brand);
@@ -1334,16 +1382,45 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 }
 
 .histogram__chart { width: 100%; }
-/* The two top panels carry different header controls; keep their headers one height. */
-.exec .panel__head { min-height: 56px; }
 
-.toggle { display: inline-flex; border: 1px solid var(--c-border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+/*
+ * First row: a 2 x 2 grid of charts (the two distributions, then the two trends). The panels are
+ * direct grid children, so each row stretches both to one height and each chart grows into its
+ * own box: a legend that wraps on one side lengthens neither box past the other.
+ */
+.exec--charts { align-items: stretch; }
+.exec--charts > .panel > .panel__body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.exec--charts > .panel > .panel__body > .state { flex: 1; justify-content: center; }
+.histogram__chart--fill { flex: 1 1 0; height: 0; min-height: 260px; overflow: hidden; }
+
+/* Second row: the shifts beside the compliance table, both as tall as the shifts. */
+.exec--bottom { margin-top: var(--sp-4); align-items: stretch; }
+
+/*
+ * The compliance table is capped to the height of the shift recommendations beside it: its panel
+ * is taken out of flow, so it cannot stretch the grid row, and fills the row instead. Whatever does
+ * not fit scrolls inside the panel body.
+ */
+.exec__cap { position: relative; min-height: 360px; }
+.exec__cap > .panel { position: absolute; inset: 0; }
+.panel--scroll { display: flex; flex-direction: column; min-height: 0; }
+.panel--scroll > .panel__head { flex: 0 0 auto; }
+.panel--scroll > .panel__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+@media (max-width: 1100px) {
+  /* One column: nothing to line up with, so the panel keeps its own height again. */
+  .exec__cap { position: static; min-height: 0; }
+  .exec__cap > .panel { position: static; inset: auto; }
+  .panel--scroll > .panel__body { max-height: 70vh; }
+}
+
+.toggle { display: inline-flex; height: var(--ctl-h); border: 1px solid var(--c-border-strong); border-radius: var(--radius-sm); overflow: hidden; }
 .toggle__btn {
   appearance: none;
   border: 0;
   border-right: 1px solid var(--c-border);
   background: var(--c-surface);
-  padding: 5px 12px;
+  padding: 0 var(--ctl-px);
   font: inherit;
   font-size: 12px;
   color: var(--c-ink-2);
@@ -1356,6 +1433,18 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 /* ---- compliance table ---- */
 
 .comp__wrap { overflow-x: auto; }
+/*
+ * A panel that is one table (`.panel--table`): the table runs edge to edge under the header, its
+ * header row tinted across the full width, and its first and last columns keep the panel's inset,
+ * so the parameter names start on the panel title's edge. Anything else in the body keeps the inset.
+ */
+.panel--table > .panel__body { padding: 0 0 var(--inset); }
+.panel--table > .panel__body > :not(.comp__wrap) { margin-inline: var(--inset); }
+.panel--table > .panel__body > .comp__wrap { margin-bottom: var(--sp-3); }
+.panel--table .comp th:first-child,
+.panel--table .comp td:first-child { padding-left: var(--inset); }
+.panel--table .comp th:last-child,
+.panel--table .comp td:last-child { padding-right: var(--inset); }
 
 /* In-range share: green / orange / red at the configured thresholds (config/binLimits.ts). */
 .comp__pct { font-variant-numeric: tabular-nums; }
@@ -1368,6 +1457,7 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 .comp thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--c-surface-2);
   font-size: 11px;
   font-weight: 650;
@@ -1384,13 +1474,13 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 
 /* ---- shift recommendations ---- */
 
-.shifts { display: flex; flex-direction: column; gap: var(--sp-4); }
+.shifts { display: flex; flex-direction: column; gap: var(--gap-card); }
 .shift {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--c-border-strong);
+  padding: var(--inset-card);
+  border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
   background: var(--c-surface);
 }
@@ -1401,9 +1491,10 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
 
 .shift__section { display: flex; flex-direction: column; gap: var(--sp-2); }
 .shift__section h4 { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--c-ink-3); }
-.shift__section--action { padding: var(--sp-2) var(--sp-3); background: var(--c-surface-2); border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
+/* Recommendations close the shift card under a divider: a card holds no box of its own. */
+.shift__section--action { padding-top: var(--sp-3); border-top: 1px solid var(--c-border); }
 /* The shift section's day picker, in the panel header's right corner. */
-.field__input.shift-day { min-width: 0; width: auto; max-width: 100%; padding: 5px 26px 5px 9px; font-size: 12px; }
+.shift-day { max-width: min(100%, 340px); }
 
 
 .shift__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -1427,7 +1518,8 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 6px 10px;
+  height: var(--ctl-h);
+  padding: 0 10px;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
   background: var(--c-surface);
@@ -1462,3 +1554,298 @@ button.rtl__seg:focus-visible { outline: 2px solid var(--c-ink); outline-offset:
   .scopebar__trailing { margin-left: 0; flex-basis: 100%; }
   .sources__summary { display: none; }
 }
+
+/* ===========================================================================
+ * Ported 2026-12-08 from the source app's work (free lime, process parameters, row-format RCA,
+ * laboratory parameter dialog, optimizer hand-off), in this stylesheet's own variables.
+ * ======================================================================== */
+
+/* ---------------------------- Process Parameters (compare) ---------------------------- */
+
+.pparams__detail { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.pparams .process__items { max-height: 560px; }
+
+/* Each list row is a checkbox: tick to add the parameter to the comparison. */
+.pparams__item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.pparams__item input { margin: 0; width: 14px; height: 14px; cursor: pointer; }
+.pparams__item.is-disabled { cursor: not-allowed; opacity: 0.55; }
+.pparams__item.is-disabled input { cursor: not-allowed; }
+.pparams__item:focus-within { outline: 2px solid var(--c-brand); outline-offset: -2px; }
+
+.pparams__picked { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 11px; color: var(--c-ink-2); font-weight: 600; }
+.pparams__clear { border: 0; background: none; padding: 0; font: inherit; color: var(--c-brand); cursor: pointer; }
+.pparams__clear:hover { text-decoration: underline; }
+
+/* Own time range, in the panel header. */
+.pparams__range { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.pparams__range .trp__pop { right: 0; left: auto; }
+.pparams__follow-note { font-size: 11px; color: var(--c-ink-3); }
+.pparams__note { margin: 0 0 var(--sp-3); }
+
+/* The line's parameter groups (set up in Settings): apply one with a click. */
+.pgroups { display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--c-border); }
+.pgroups__row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.pgroups__label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--c-ink-3); }
+.pgroups__none { font-size: 12px; color: var(--c-ink-3); }
+.pgroups__list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pgroups__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ctl-h-sm);
+  padding: 0 6px 0 11px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 999px;
+  background: var(--c-surface);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+  cursor: pointer;
+}
+.pgroups__chip:hover:not(:disabled) { background: var(--c-surface-2); color: var(--c-ink); }
+.pgroups__chip.is-active { border-color: var(--c-brand); background: var(--c-info-bg); color: var(--c-brand); }
+.pgroups__chip:disabled { opacity: 0.55; cursor: not-allowed; }
+.pgroups__chip:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 1px; }
+.pgroups__count { min-width: 16px; padding: 0 4px; border-radius: 999px; background: var(--c-surface-2); color: var(--c-ink-3); font-size: 10.5px; text-align: center; }
+.pgroups__settings { margin-left: auto; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--c-brand); cursor: pointer; }
+.pgroups__settings:hover { text-decoration: underline; }
+.pgroups__settings:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 2px; }
+
+/* The parameters compared, as removable chips, and the view controls. */
+.pparams__bar { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.pparams__chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; min-width: 0; }
+.pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-surface);
+  font-size: 12px;
+  color: var(--c-ink);
+}
+.pchip__dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; margin-right: 2px; }
+.pchip__unit { color: var(--c-ink-3); font-size: 11px; }
+.pchip__none { color: var(--c-warn); font-size: 11px; }
+.pchip__remove {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-ink-3);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pchip__remove:hover { background: var(--c-surface-2); color: var(--c-ink); }
+.pchip__remove:focus-visible { outline: 2px solid var(--c-brand); }
+.pparams__tools { display: flex; align-items: center; gap: var(--sp-2); }
+.toggle__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.compare__chart { min-width: 0; }
+
+/* Per-parameter figures under the chart. */
+.pparams__table-wrap { overflow-x: auto; }
+.pparams__table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.pparams__table caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 11px; color: var(--c-ink-3); }
+.pparams__table th,
+.pparams__table td { padding: 6px 8px; border-bottom: 1px solid var(--c-border); text-align: right; white-space: nowrap; }
+.pparams__table thead th { font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; color: var(--c-ink-3); background: var(--c-surface-2); }
+.pparams__table th[scope='row'],
+.pparams__table thead th:first-child { text-align: left; }
+.pparams__table th[scope='row'] { font-weight: 600; color: var(--c-ink); }
+.pparams__age,
+.pparams__pairs { font-size: 10.5px; color: var(--c-ink-3); }
+
+/* ---------------------------- Laboratory parameter dialog ---------------------------- */
+
+/* A parameter whose history can be opened reads as what it is: a control, not a tile. */
+.lab-cell--open {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+.lab-cell--open:hover { border-color: var(--c-brand); background: var(--c-surface); }
+.lab-cell--open:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 1px; }
+
+.tdialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh var(--sp-4) var(--sp-4);
+  overflow-y: auto;
+  background: rgba(12, 25, 39, 0.45);
+}
+.tdialog {
+  width: min(1280px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgba(12, 25, 39, 0.28);
+}
+.tdialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--c-border);
+}
+.tdialog__titles h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--c-ink); }
+.tdialog__titles p { margin: 2px 0 0; font-size: 12px; color: var(--c-ink-3); overflow-wrap: anywhere; }
+.tdialog__tools { display: flex; align-items: center; gap: var(--sp-2); }
+/* The picker opens from the dialog's right edge, inside it. */
+.tdialog__tools .trp__pop { right: 0; left: auto; }
+.tdialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--c-ink-2);
+  cursor: pointer;
+}
+.tdialog__close:hover { background: var(--c-surface-2); color: var(--c-ink); }
+.tdialog__close:focus-visible { outline: 2px solid var(--c-brand); outline-offset: 1px; }
+.tdialog__body { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.tdialog__stats { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; font-variant-numeric: tabular-nums; }
+.tdialog__stats dt { font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; color: var(--c-ink-3); }
+.tdialog__stats dd { margin: 2px 0 0; font-size: 14px; font-weight: 650; color: var(--c-ink); }
+.tdialog__stats-note { margin-left: auto; align-self: flex-end; }
+.tdialog__stats-note dd { font-weight: 400; }
+@media (max-width: 760px) {
+  .tdialog__backdrop { padding: 0; }
+  .tdialog { min-height: 100%; border-radius: 0; padding: var(--sp-3); }
+  .tdialog__tools { width: 100%; justify-content: space-between; }
+}
+
+/* ---------------------------- Row-format (v17) RCA cards ---------------------------- */
+
+/*
+ * The change the v17 quality rows state, under the header value: the insight's own target, then
+ * how far the reading sits from it, in the row's colour.
+ */
+.rca__change {
+  margin: 3px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.rca__change-target { color: var(--c-ink-3); }
+.rca__change-delta { font-weight: 700; }
+.rca__change--bad .rca__change-delta { color: var(--c-low); }
+.rca__change--warn .rca__change-delta { color: var(--c-high); }
+.rca__change--good .rca__change-delta { color: var(--c-ok); }
+.rca__change--action .rca__change-delta,
+.rca__change--neutral .rca__change-delta { color: var(--c-ink-2); }
+
+/* The root cause names itself in the red its deviations carry, the watch rows in amber. */
+.rca__section--cause > h4 { color: var(--c-low); font-weight: 700; }
+.rca__section--watch > h4 { color: var(--c-high); font-weight: 700; }
+
+/* Label on the left, numbers on the right. The deviation carries the row's colour. */
+.rrows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.rrows .rrow__sub { gap: 6px; }
+.rrow { min-width: 0; }
+/*
+ * Label left, value right. A long value (a text row: "re-check at the next lab before acting")
+ * wraps onto its own line under the label instead of squeezing it or running past the panel.
+ */
+.rrow__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sp-3); min-width: 0; }
+.rrow__label { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.rrow__name { font-size: 13px; font-weight: 600; color: var(--c-ink); line-height: 1.35; }
+/* A child row is evidence for the row above it, so it reads a step quieter. */
+.rrow--sub > .rrow__line > .rrow__label > .rrow__name { font-size: 12px; font-weight: 500; color: var(--c-ink-2); }
+/* A ranked cause or recommendation leads with its number. */
+.rrow__rank {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--c-ink-2);
+}
+.rrows--causes > .rrow > .rrow__line > .rrow__label > .rrow__name,
+.rrows--recs > .rrow > .rrow__line > .rrow__label > .rrow__name { font-size: 13.5px; font-weight: 700; }
+.rrows--causes > .rrow > .rrow__line .rrow__rank { border-color: var(--c-low); color: var(--c-low); }
+.rrow__events { font-size: 10px; color: var(--c-ink-3); white-space: nowrap; }
+.rrow__value { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 var(--sp-2); flex: 0 1 auto; min-width: 0; max-width: 100%; text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.rrow__numbers { color: var(--c-ink-2); white-space: nowrap; font-weight: 500; }
+.rrow__numbers strong { color: var(--c-ink); font-weight: 700; }
+.rrow__unit,
+.rrow__ref { color: var(--c-ink-3); font-weight: 400; }
+.rrow__ref { font-size: 11px; }
+.rrow__text { color: var(--c-ink-2); font-weight: 500; text-align: left; overflow-wrap: anywhere; }
+.rrow__delta { font-weight: 700; white-space: nowrap; letter-spacing: -0.1px; }
+.rrow__impact { font-size: 11.5px; font-weight: 500; color: var(--c-ink-3); white-space: nowrap; }
+.rrow--bad > .rrow__line .rrow__delta { color: var(--c-low); }
+.rrow--warn > .rrow__line .rrow__delta { color: var(--c-high); }
+.rrow--good > .rrow__line .rrow__delta,
+.rrow--good > .rrow__line .rrow__text { color: var(--c-ok); }
+.rrow--action > .rrow__line .rrow__delta { color: var(--c-ink); }
+.rrow--neutral > .rrow__line .rrow__delta { color: var(--c-ink-2); }
+/* Sub-rows sit indented under their parent behind a 1px neutral rule (no box: a card holds no box of
+ * its own): the indent carries the hierarchy, and colour stays on the deviations alone. */
+.rrow__sub {
+  list-style: none;
+  margin: 6px 0 0 8px;
+  padding: 2px 0 2px var(--sp-3);
+  border-left: 1px solid var(--c-border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+/* A row's band and a recommendation's reason: present, never competing with the numbers. */
+.rrow__band,
+.rrow__why { margin: 4px 0 0; font-size: 11px; line-height: 1.4; color: var(--c-ink-3); }
+.rrow__band { font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) {
+  .rrow__line { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .rrow__value { text-align: left; flex-wrap: wrap; }
+}
+
+/* ---------------------------- Recommendations: key and hand-off ---------------------------- */
+
+/* Which field of the result is shown, when the line names one (Settings → Insight). */
+.rec__source { margin: 0 0 var(--sp-2); font-size: 11px; color: var(--c-ink-3); }
+.rec__source code,
+.rec__missing code { font-size: 11px; background: var(--c-surface-2); padding: 0 4px; border-radius: 4px; }
+.rec__missing { margin: 0 0 var(--sp-3); }
+.rec__handoff { margin-top: var(--sp-3); }
+/* A published field as the insight wrote it: its own line breaks kept. */
+.pub__text { margin: 0 0 var(--sp-2); font-size: 13px; line-height: 1.5; color: var(--c-ink); white-space: pre-line; overflow-wrap: anywhere; }
+.pub__list { margin: 0 0 var(--sp-2); padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--c-ink); }
+.pub__list li + li { margin-top: 4px; }
+.pub__fields { margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.pub__field dt { font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; color: var(--c-ink-3); }
+.pub__field dd { margin: 2px 0 0; }
+.pub__json { margin: 0; padding: var(--sp-2); max-height: 320px; overflow: auto; font-size: 11px; background: var(--c-surface-2); border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
+
+/* ---------------------------- Free lime ---------------------------- */
+
+.freelime__no-pred { font-style: normal; }

@@ -6,10 +6,10 @@
 
 import { describe, expect, it } from 'vitest'
 import { buildLine, sensorKey, splitKey } from '../config/lineModel'
-import { ALL_LINES } from '../config/plants'
-import { REQUIRED_ROLES } from '../config/clients/types'
-import type { LineSpec, PlantSpec } from '../config/clients/types'
-import { ADANI, JSW, lab, raw } from './lines'
+import { REQUIRED_ROLES } from '../types/config'
+import type { LineConfig } from '../types/config'
+import { newLine } from '../lib/settings-defaults'
+import { ADANI, ADANI_CONFIG, ALL_LINES, JSW, lab, raw } from './lines'
 
 describe('Adani: C3S series mappings', () => {
   it('maps predicted C3S to ADANI_LAB:D55', () => {
@@ -220,22 +220,17 @@ describe('display labels', () => {
     }
   })
 
-  it('lets an alias override a supplied name', async () => {
-    const { vi } = await import('vitest')
-    vi.resetModules()
-    vi.doMock('../config/sensorAliases', () => ({
-      SENSOR_ALIASES: { 'ADANI_LAB:D0': 'Raw Mix Silica', 'ADANI_RAW:D52': 'Fan 8 Pressure Drop', 'ADANI_LAB:D56': 'Leftover ash' },
-    }))
-    const { resolveLine } = await import('../config/plants')
-    const fresh = resolveLine({ plantId: 'adani', lineId: 'line1' }).line
+  it('shows a name changed in Settings, on that device only', () => {
+    const renamed: LineConfig = {
+      ...ADANI_CONFIG,
+      devices: ADANI_CONFIG.devices.map((d) =>
+        d.devID === 'ADANI_LAB' ? { ...d, sensors: d.sensors.map((s) => (s.id === 'D0' ? { ...s, name: 'Raw Mix Silica' } : s)) } : d,
+      ),
+    }
+    const fresh = buildLine(renamed, 'test')
     expect(fresh.label('ADANI_LAB:D0')).toBe('Raw Mix Silica')
-    expect(fresh.label('ADANI_RAW:D52')).toBe('Fan 8 Pressure Drop')
-    // An alias names an unnamed tag, and verifies it.
-    expect(fresh.sensorByKey('ADANI_LAB:D56')?.verification).toBe('verified')
     // A different device's same tag is untouched.
     expect(fresh.label('ADANI_RAW:D0')).toBe('Burning Zone Temp')
-    vi.doUnmock('../config/sensorAliases')
-    vi.resetModules()
   })
 })
 
@@ -316,33 +311,29 @@ describe('JSW Cement: the line from the tag list', () => {
     expect(JSW.binLimits).toBeNull()
   })
 
-  it('hides the superseded physics C3S so one predicted C3S is shown, and records the outputs', () => {
+  it('hides the superseded physics C3S so one predicted C3S is shown', () => {
     expect(JSW.isHidden('JSW_C3S:D5')).toBe(true)
     const outputs = JSW.groups('lab').find((g) => g.id === 'model_output')!
     expect(outputs.sensors.map((s) => s.sensorId)).toEqual(['D0', 'D1', 'D2', 'D3', 'D4', 'D6', 'D7', 'D8'])
-    expect(JSW.spec.outputs?.topic).toBe('devicesIn/JSW_C3S/data')
-    expect(JSW.spec.outputs?.writes.find((w) => w.ref.sensorId === 'D7')?.writer).toBe('JSW_S9')
   })
 
   it('opens its own SHC Optimizer', () => {
-    expect(JSW.plant.shcOptimizerUrl).toBe(
+    expect(JSW.shcOptimizerUrl).toBe(
       'https://iosense.io/launchpad/view?id=6ae8242cbe636bd66706b234&entityName=Kiln%20SHC%20Optimization&fromLink=true&isHidden=false',
     )
-    expect(ADANI.plant.shcOptimizerUrl).toContain('id=6ad86ac0fe275c6e1f553ae2')
+    expect(ADANI.shcOptimizerUrl).toContain('id=6ad86ac0fe275c6e1f553ae2')
   })
 
   it('uses the default shift pattern and no data cut-off', () => {
     expect(JSW.shifts.map((s) => s.id)).toEqual(['A', 'B', 'C'])
-    expect(JSW.plant.dataEnd).toBeNull()
+    expect(JSW.dataEndMs).toBeNull()
   })
 })
 
 describe('spec validation', () => {
-  const plant: PlantSpec = { id: 'p', name: 'P', brand: { alt: 'P' }, lines: [] }
-  const base: LineSpec = {
-    id: 'l',
-    name: 'L',
-    insightId: 'INS_x',
+  const base: LineConfig = {
+    ...newLine('L', new Set()),
+    insight: { insightID: 'INS_x' },
     devices: [
       {
         devID: 'LAB',
@@ -354,25 +345,32 @@ describe('spec validation', () => {
           { id: 'D2', name: 'Act', unit: '%', group: 'g' },
           { id: 'D3', name: 'FL', unit: '%', group: 'g' },
         ],
+        unnamed: [],
       },
     ],
     roles: { predictedC3S: { devID: 'LAB', sensorId: 'D1' }, actualC3S: { devID: 'LAB', sensorId: 'D2' }, freeLime: { devID: 'LAB', sensorId: 'D3' } },
   }
 
   it('accepts a minimal line', () => {
-    const m = buildLine(plant, base)
+    const m = buildLine(base, 'test')
     expect(m.predictedC3S).toBe('LAB:D1')
     expect(m.groups('lab')[0].sensors).toHaveLength(3)
     expect(m.groups('process')).toEqual([])
   })
 
-  it('rejects a role that names an unlisted sensor', () => {
-    expect(() => buildLine(plant, { ...base, roles: { ...base.roles, kilnFeed: { devID: 'LAB', sensorId: 'D9' } } })).toThrow(/not a listed sensor/)
+  it('reads a role that names an unlisted sensor by its bare id (Settings flags it)', () => {
+    const m = buildLine({ ...base, roles: { ...base.roles, kilnFeed: { devID: 'LAB', sensorId: 'D9' } } }, 'test')
+    expect(m.role('kilnFeed')).toBe('LAB:D9')
+    expect(m.describe('LAB:D9').verification).toBe('unverified')
+  })
+
+  it('rejects a line without an RCA insight', () => {
+    expect(() => buildLine({ ...base, insight: null }, 'test')).toThrow(/insight/)
   })
 
   it.each(REQUIRED_ROLES)('rejects a line without %s', (role) => {
     const roles = { ...base.roles }
     delete roles[role]
-    expect(() => buildLine(plant, { ...base, roles })).toThrow(/required role/)
+    expect(() => buildLine({ ...base, roles }, 'test')).toThrow(/required role/)
   })
 })

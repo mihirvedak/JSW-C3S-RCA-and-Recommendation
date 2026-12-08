@@ -7,8 +7,13 @@
 
 import { getStoredToken, rejectStoredToken } from '../auth/tokenStore'
 
-/** Dev: Vite proxies `/api` to the connector so the browser is not blocked by CORS. */
-const API_BASE = import.meta.env.VITE_IOSENSE_API_BASE ?? ''
+/**
+ * Where the IOsense routes live. In development Vite proxies `/api` to the connector (so requests
+ * can be logged); a production build calls the connector directly, which accepts browser requests
+ * from any origin (CORS verified 2026-11-20). `VITE_IOSENSE_API_BASE` overrides both, e.g. for an
+ * on-premises connector.
+ */
+const API_BASE = import.meta.env.VITE_IOSENSE_API_BASE ?? (import.meta.env.DEV ? '' : 'https://connector.iosense.io')
 
 export class ApiError extends Error {
   readonly status: number
@@ -204,6 +209,17 @@ export const api = {
   get: <T>(route: string, signal?: AbortSignal) => call<T>(route, { method: 'GET', signal }),
   put: <T>(route: string, payload: unknown, signal?: AbortSignal) =>
     call<T>(route, { method: 'PUT', body: JSON.stringify(payload), signal }),
+  post: <T>(route: string, payload: unknown, signal?: AbortSignal) =>
+    call<T>(route, { method: 'POST', body: JSON.stringify(payload), signal }),
+  /**
+   * The whole response body, for the few routes that put fields beside `data`
+   * (`getSubUsers` returns `currentUser` and `parentUser` there). Still raises on `success: false`.
+   */
+  getEnvelope: async <T extends object>(route: string, signal?: AbortSignal): Promise<T> => {
+    const body = await request<unknown>(route, { method: 'GET', signal })
+    if (!body.success) throw new ApiError(describeErrors(body.errors), 200, route, 'GET')
+    return body as unknown as T
+  },
 }
 
 /** The SSO exchange returns its token at the top level, outside the `data` envelope. */

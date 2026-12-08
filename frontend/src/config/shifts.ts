@@ -1,9 +1,9 @@
 /**
- * Default shift pattern, used by any line whose client spec does not supply its own.
+ * Default shift pattern, used by any line whose Settings do not supply its own.
  *
  * ASSUMPTION — NOT SUPPLIED BY EITHER PLANT: the common three-shift pattern (A 06:00–14:00,
- * B 14:00–22:00, C 22:00–06:00), plant wall-clock in VITE_DISPLAY_TIMEZONE. A plant that runs a
- * different pattern sets `shifts` on its line spec (`config/clients/<plant>.ts`); nothing else
+ * B 14:00–22:00, C 22:00–06:00), wall-clock in the viewer's timezone. A plant that runs a
+ * different pattern sets `shifts` on its line in Settings; nothing else
  * moves. An end at or before the start means the shift finishes the next day.
  */
 

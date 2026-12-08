@@ -292,7 +292,7 @@ describe('fetchRangeChunked', () => {
   it('keeps the newest 7 days before the data cut-off when a long range runs past it', async () => {
     const { calls } = hourlyDevice()
     const CUTOFF = Date.parse('2026-08-28T03:00:00+05:30')
-    applyDataEnd('2026-08-28T03:00') // Adani's cut-off, as App applies it when that plant is selected
+    applyDataEnd(CUTOFF) // Adani's cut-off, as App applies it when that line is selected
     // 1 Aug to 28 Oct: the newest 7 days with data end at the cut-off, not on 28 Oct.
     const result = await fetchRangeChunked('ADANI_RAW', Date.parse('2026-08-01T00:00:00Z'), Date.parse('2026-10-28T00:00:00Z'), {
       maxSpanMs: 7 * DAY,

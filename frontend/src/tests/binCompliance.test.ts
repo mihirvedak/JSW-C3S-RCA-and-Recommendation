@@ -120,7 +120,7 @@ describe('laboratory specification limits', () => {
 
   it('falls back to the insight’s target bands for a line without any limits, and says so', () => {
     const bare = { ...JSW.spec, specLimits: [] }
-    const line = buildLine(JSW.plant, bare)
+    const line = buildLine(bare, 'test')
     const rows = specRows(line, T)
     expect(rows.map((r) => [r.key, r.lsl, r.usl])).toEqual([
       ['FLSCLINKER:D18', 41.5, 44.5],

@@ -158,7 +158,7 @@ describe('insight targets', () => {
         ),
       ),
     )
-    const byId = new Map((await fetchRcaFindings()).findings.map((f) => [f.id, f]))
+    const byId = new Map((await fetchRcaFindings({ insightId: 'INS_test' })).findings.map((f) => [f.id, f]))
     expect(byId.get('z')?.targets).toEqual(T)
     expect(byId.get('z')?.freeLime).toBe(1.74)
     expect(byId.get('old')?.targets).toBeNull()

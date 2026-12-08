@@ -70,7 +70,7 @@ describe('reading shift summaries from the insight', () => {
           ),
       ),
     )
-    const page = await fetchRcaFindings()
+    const page = await fetchRcaFindings({ insightId: 'INS_test' })
     expect(page.findings).toEqual([])
     const [s] = page.shifts
     expect([s.deviations, s.name, s.start, s.end]).toEqual([2, 'B', B.start, B.end])
@@ -120,7 +120,7 @@ describe('reading shift summaries from the insight', () => {
           ),
       ),
     )
-    const [s] = (await fetchRcaFindings()).shifts
+    const [s] = (await fetchRcaFindings({ insightId: 'INS_test' })).shifts
     expect([s.name, s.start, s.end, s.deviations, s.shcOptimizer]).toEqual(['C', ist('2026-07-24T22:00:00'), ist('2026-07-25T06:00:00'), 2, true])
     expect(s.recommendations).toEqual([
       'Improve cooler airflow using the SHC optimizer.',

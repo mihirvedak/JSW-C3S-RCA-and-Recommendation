@@ -53,7 +53,7 @@ export function UnverifiedName({ compact = false }: { compact?: boolean }) {
   return (
     <span
       className={`unverified ${compact ? 'unverified--compact' : ''}`}
-      title="This sensor has no supplied name. The label shown is built from what is known (its group and position, or its bare id). Add the real name to the client spec in config/clients/ or to config/sensorAliases.ts."
+      title="This sensor has no supplied name. The label shown is built from what is known (its group and position, or its bare id). Name it in Settings, under Devices."
     >
       alias not set
     </span>

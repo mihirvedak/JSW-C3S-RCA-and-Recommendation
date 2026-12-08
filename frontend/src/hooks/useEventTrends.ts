@@ -59,7 +59,7 @@ async function load(
 /** `eventMs` null means "nothing to load" (no event selected, or the tab is not open). */
 export function useEventTrends(eventMs: number | null, line: LineModel): EventTrends {
   // Keyed by line and event, so switching lines never shows another line's data.
-  const lineKey = `${line.plant.id}/${line.id}`
+  const lineKey = line.key
   const key = eventMs == null ? null : `${lineKey}|${eventMs}`
   const cache = useRef(new Map<string, { process: Loaded; lab: Loaded }>())
   const [entry, setEntry] = useState<{ key: string; process: Loaded; lab: Loaded } | null>(null)

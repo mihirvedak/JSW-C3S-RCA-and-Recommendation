@@ -3,7 +3,6 @@ import { INTERVAL_COUNT, INTERVAL_MS, buildTimeline, timelineEnd } from '../lib/
 import { findingActions, needsShcOptimizer, parseAction } from '../lib/recommendations'
 import { causeStatus, highsAndLows, itemSubject } from '../lib/rcaHighlights'
 import { relevantParameters } from '../config/rcaParameters'
-import { PLANTS, resolveLine } from '../config/plants'
 import { HOUR_MS, MINUTE_MS } from '../lib/time'
 import type { ClinkerTargets, RcaFinding } from '../services/rcaService'
 import { ADANI } from './lines'
@@ -42,6 +41,11 @@ function finding(over: Partial<RcaFinding>): RcaFinding {
     invocationTime: null,
     freeLime: null,
     targets: null,
+    format: null,
+    rows: null,
+    window: null,
+    handoff: null,
+    published: null,
     ...over,
   }
 }
@@ -184,14 +188,6 @@ describe('the live insight format (numbered labels)', () => {
   })
 })
 
-describe('plants and lines', () => {
-  it('resolves a selection, falling back to the first configured line (JSW)', () => {
-    expect(resolveLine(null).line.id).toBe(PLANTS[0].lines[0].id)
-    expect(resolveLine(null).plant.id).toBe('jsw')
-    expect(resolveLine({ plantId: 'nope', lineId: 'nope' }).line.insightId).toBe('INS_c3snandyalrca')
-    expect(resolveLine({ plantId: 'adani', lineId: 'line1' }).line.insightId).toBe('INS_df1b3c1a11de')
-  })
-})
 
 describe('SHC Optimizer hand-off', () => {
   const LIVE =

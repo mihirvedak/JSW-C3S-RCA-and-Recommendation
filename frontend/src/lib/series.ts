@@ -30,11 +30,9 @@ export interface TimestampRow {
  *
  * Observed cadence: predictions every 15 min, lab C3S roughly every 2 h at irregular
  * offsets. ±15 min keeps a pairing to the prediction tick that brackets the sample and
- * refuses anything looser. Configurable because it is a process convention, not a law.
+ * refuses anything looser. The same for every plant (decided 2026-11-20).
  */
-export const C3S_MATCH_TOLERANCE_MS = Number(
-  import.meta.env.VITE_C3S_MATCH_TOLERANCE_MIN ?? 15,
-) * MINUTE_MS
+export const C3S_MATCH_TOLERANCE_MS = 15 * MINUTE_MS
 
 /**
  * Latest value per sensor within already-windowed rows.

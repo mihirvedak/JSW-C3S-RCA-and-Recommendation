@@ -1,0 +1,91 @@
+/*
+ * The app frame in the dashboard's own look (App.css variables): the one bar with the view tabs in
+ * it, and the leave-without-saving dialog.
+ */
+
+/* The view tabs sit on the bar's bottom edge, so the selected tab joins the page below. */
+.appbar__nav {
+  align-self: flex-end;
+  margin-bottom: calc(var(--sp-3) * -1 - 1px);
+  min-width: 0;
+}
+.tabs--bar {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+.tabs--bar .tabs__tab.is-active {
+  background: var(--c-page);
+}
+
+.appbar__line .dd {
+  min-width: 200px;
+}
+
+.appbar__actions .btn--icon svg {
+  display: block;
+}
+
+.page-centre {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app__footnote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--c-ink-3);
+}
+
+@media (max-width: 760px) {
+  .appbar__nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-bottom: calc(var(--sp-3) * -1 - 1px);
+  }
+}
+
+/* ---------------------- Leave without saving? ---------------------- */
+
+.leave {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 0;
+  max-width: min(420px, calc(100vw - 32px));
+  box-shadow: 0 12px 32px rgba(15, 27, 45, 0.18);
+  color: var(--c-ink);
+}
+.leave::backdrop {
+  background: rgba(15, 27, 45, 0.35);
+}
+.leave__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+.leave__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.leave__text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-ink-2);
+}
+.leave__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+.btn--danger {
+  background: var(--c-low);
+  border-color: var(--c-low);
+  color: #fff;
+}
+.btn--danger:hover:not(:disabled) {
+  background: #b5243b;
+  border-color: #b5243b;
+}

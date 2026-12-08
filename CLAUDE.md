@@ -50,6 +50,8 @@
     - Run Playwright before saying "done"
     - Keep code modular and secure
     - Document API functionID calls in iosense.md
+    - Follow docs/CONFIGURABLE_APP_PLAYBOOK.md for architecture, Settings, storage, testing and deploy. Decisions, dated, are in requirements.md (sign-in, Vite, the top bar and the app's own design language in App.css differ from the playbook's reference app on purpose)
+    - Nothing client-specific in frontend/src: plants are set up in the app's Settings page; client files live in clients/
 
     ---
     *Build robust apps with IOsense platform integration*

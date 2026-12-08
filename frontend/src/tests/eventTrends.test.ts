@@ -31,6 +31,11 @@ function finding(over: Partial<RcaFinding>): RcaFinding {
     freeLime: null,
     targets: null,
     confirmedCause: null,
+    format: null,
+    rows: null,
+    window: null,
+    handoff: null,
+    published: null,
     ...over,
   }
 }

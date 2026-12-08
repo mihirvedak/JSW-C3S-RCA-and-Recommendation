@@ -6,8 +6,8 @@
  *     sample, since free lime itself is not predicted.
  *
  * Both use the insight's targets. The selected RCA event is marked on the plot of the C3S it was
- * run on: the laboratory plot when the insight says its source is the lab C3S (JSW), else the
- * predicted plot (Adani, whose `c3s` is the prediction and `fcao` the last usable lab free lime).
+ * run on: the laboratory plot when the insight says its source is the lab C3S, else the
+ * predicted plot (an insight whose `c3s` is the prediction and `fcao` the last usable lab free lime).
  */
 
 import { useMemo } from 'react'
@@ -142,7 +142,7 @@ export function ClinkerZones({
             : 'The red diamond is the selected RCA event, which is triggered on predicted C3S. '
           : ''}
         Each prediction is paired with the newest laboratory free lime up to{' '}
-        {LAST_USABLE_LAB_MS / HOUR_MS} h before it. The black rectangle is the target box; the
+        {LAST_USABLE_LAB_MS / HOUR_MS} h before it. The dark outlined rectangle is the target box; the
         diagonals are lines of constant lime level.
       </p>
     </div>

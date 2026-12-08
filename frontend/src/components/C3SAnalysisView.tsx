@@ -1,14 +1,18 @@
 /**
- * C3S Analysis tab, in the whiteboard layout:
+ * C3S and Free Lime Analysis tab (named "C3S Analysis" until 2026-12-08), in the whiteboard layout:
  *
- *   1. (scope bar) plant, line and time range
+ *   1. (scope bar) time range
  *   2. RCA classification over the last 48 hours, 15-minute intervals
- *   3. left: predicted vs actual C3S, then laboratory quality parameters (last against
- *      previous sample); right: Root Cause Analysis over Recommendations
- *   4. process monitoring
+ *   3. left: predicted vs actual C3S, then predicted vs live free lime; right: Root Cause
+ *      Analysis over Recommendations, each scrolling inside its own box
+ *   4. laboratory quality parameters (last against previous sample), full width; a click opens a
+ *      parameter's history
  *
- * The time picker drives the trend, lab quality and process monitoring; the 48-hour timeline is
- * a fixed span anchored to the newest data. An event is
+ * Process Monitoring used to be section 4. It moved to Trend Analysis as "Process Parameters",
+ * the comparison workspace.
+ *
+ * The time picker drives the trends and lab quality; the 48-hour timeline is a fixed span
+ * anchored to the newest data. An event is
  * selected from the timeline, a trend marker, or the Older / Newer steps on the RCA panel, and
  * selecting it anywhere selects it everywhere.
  */
@@ -31,11 +35,13 @@ import type { ObservedParameter } from './RcaPanel'
 import { RecommendationsPanel } from './RecommendationsPanel'
 import { RcaTimeline } from './RcaTimeline'
 import { LabQuality } from './LabQuality'
-import { ProcessMonitor } from './ProcessMonitor'
 import { Badge, EmptyState, ErrorState, LoadingState, Panel, ProvenanceTag } from './primitives'
 import type { TrendEvent } from './C3STimeline'
+import type { FreeLimeEvent } from './FreeLimeTrend'
+import { ROLE_LABELS } from '../lib/line-readiness'
 
 const C3STimeline = lazy(() => import('./C3STimeline').then((m) => ({ default: m.C3STimeline })))
+const FreeLimeTrend = lazy(() => import('./FreeLimeTrend').then((m) => ({ default: m.FreeLimeTrend })))
 
 /** A laboratory C3S further than this from the event is not "its" sample. */
 const NEAREST_LAB_MS = 4 * HOUR_MS
@@ -148,7 +154,7 @@ export function C3SAnalysisView({
     return near ? { value: near.v, time: near.t } : null
   }, [selected, d.actual, eventLab.rows, ACTUAL_C3S])
 
-  // The model's prediction at the event, for an insight that runs on the laboratory C3S (JSW): from
+  // The model's prediction at the event, for an insight that runs on the laboratory C3S: from
   // the range, else from the event's own look-back (the model device is read with the laboratory).
   const modelCheck = useMemo(() => {
     if (selected?.eventTime == null) return null
@@ -176,6 +182,20 @@ export function C3SAnalysisView({
   const latestActual = d.actual[d.actual.length - 1] ?? null
   const lastError = d.matched.filter((m) => m.error != null).slice(-1)[0] ?? null
   const band = targets ? { low: targets.c3sBand[0], high: targets.c3sBand[1] } : d.band
+
+  // Free lime: the RCA events at the free lime the insight reported for them, in zone colour.
+  const freeLimeEvents = useMemo<FreeLimeEvent[]>(
+    () =>
+      d.rca.flatMap((f) =>
+        f.eventTime != null && f.freeLime != null ? [{ id: f.id, t: f.eventTime, freeLime: f.freeLime, zone: shownZone(zoneOf(f)) }] : [],
+      ),
+    [d.rca],
+  )
+  const PREDICTED_FREE_LIME = line.predictedFreeLime
+  const latestPredictedLime = d.predictedFreeLime[d.predictedFreeLime.length - 1] ?? null
+  const latestLiveLime = d.liveFreeLime[d.liveFreeLime.length - 1] ?? null
+  const lastLimeError = d.matchedFreeLime.filter((m) => m.error != null).slice(-1)[0] ?? null
+  const limeBand = targets ? { low: targets.freeLimeBand[0], high: targets.freeLimeBand[1] } : null
 
 
   // Events in range are newest first; "older" steps down the list.
@@ -231,7 +251,8 @@ export function C3SAnalysisView({
 
       {/* 3 — two columns */}
       <div className="analysis__main">
-        <div className="analysis__col">
+        {/* The two chart panels are one fixed box each; each chart fills its box. */}
+        <div className="analysis__col analysis__col--charts">
           <Panel title="Predicted vs Actual C3S">
             <div className="stats">
               <Stat
@@ -277,6 +298,7 @@ export function C3SAnalysisView({
                   events={trendEvents}
                   onSelectEvent={onSelectId}
                   predictionZones={predictionZones}
+                  fill
                   onSelect={(labTime) => {
                     // A lab point selects the nearest RCA event within ±4 h, if there is one.
                     let best: RcaFinding | null = null
@@ -296,24 +318,59 @@ export function C3SAnalysisView({
             )}
           </Panel>
 
-          <Panel title="Laboratory Quality Parameters">
+          <Panel title="Predicted vs Live Free Lime">
+            <div className="stats">
+              <Stat
+                label={PREDICTED_FREE_LIME ? line.label(PREDICTED_FREE_LIME) : ROLE_LABELS.predictedFreeLime}
+                value={latestPredictedLime?.v ?? null}
+                unit="%"
+                time={latestPredictedLime?.t ?? null}
+                previous={previousOf(d.predictedFreeLime)}
+                now={now}
+                title={PREDICTED_FREE_LIME ? `${PREDICTED_FREE_LIME} · latest in range` : 'Not mapped for this line (Settings → Roles)'}
+              />
+              <Stat
+                label={line.label(CLINKER_FREE_LIME)}
+                value={latestLiveLime?.v ?? null}
+                unit="%"
+                time={latestLiveLime?.t ?? null}
+                previous={previousOf(d.liveFreeLime)}
+                now={now}
+                title={`${CLINKER_FREE_LIME} · latest in range`}
+              />
+              <Stat
+                label="Prediction error"
+                value={lastLimeError?.error ?? null}
+                unit="pp"
+                time={lastLimeError?.labTime ?? null}
+                now={now}
+                title="Live − predicted, latest matched sample"
+              />
+            </div>
             {d.labLoading ? (
-              <LoadingState message="Loading laboratory readings…" />
+              <LoadingState message="Loading free lime history…" />
             ) : (
-              <>
-                {d.labRows.length === 0 ? (
-                  <p className="notice notice--warn" role="status">
-                    <strong>No laboratory readings in the selected range.</strong> Each parameter below says when the
-                    platform last saw it.
-                  </p>
-                ) : null}
-                <LabQuality latest={d.labLatest} newest={d.labNewest} rows={d.labRows} now={now} />
-              </>
+              <Suspense fallback={<LoadingState message="Loading chart…" />}>
+                <FreeLimeTrend
+                  predicted={d.predictedFreeLime}
+                  live={d.liveFreeLime}
+                  matched={d.matchedFreeLime}
+                  band={limeBand}
+                  target={targets?.freeLime ?? null}
+                  windowStart={d.windowStart}
+                  windowEnd={d.windowEnd}
+                  selectedTime={selected?.eventTime ?? null}
+                  events={freeLimeEvents}
+                  onSelectEvent={onSelectId}
+                  fill
+                />
+              </Suspense>
             )}
           </Panel>
         </div>
 
-        <div className="analysis__col">
+        {/* Two thirds to one, each scrolling inside its own box (App.css). */}
+        <div className="analysis__col analysis__col--rca">
           <Panel title="Root Cause Analysis" actions={eventNav}>
             <RcaPanel
               finding={selected}
@@ -345,32 +402,30 @@ export function C3SAnalysisView({
         </div>
       </div>
 
-      {/* 4 — process monitoring */}
-      <Panel title="Process Monitoring">
-          {d.processNote ? (
-            <div className="notice notice--warn" role="status">
-              <strong>Showing the most recent 7 days of the selected range</strong> (from{' '}
-              {formatFull(d.processNote.fetchedStart)}). Process sensors report about once a
-              minute, so longer spans are shortened to keep the page responsive.
-            </div>
-          ) : null}
-          {d.processLoading ? (
-            <LoadingState message="Loading process data…" />
-          ) : d.processError ? (
-            <ErrorState message="Process data unavailable" detail={d.processError.message} onRetry={d.refresh} />
-          ) : d.processRows.length === 0 ? (
-            <EmptyState message="No process readings in the selected range." />
-          ) : (
-            <ProcessMonitor
-              rows={d.processRows}
-              latest={d.processLatest}
+      {/* 4 — laboratory quality parameters, full width (Process Monitoring's former place) */}
+      <Panel title="Laboratory Quality Parameters">
+        {d.labLoading ? (
+          <LoadingState message="Loading laboratory readings…" />
+        ) : (
+          <>
+            {d.labRows.length === 0 ? (
+              <p className="notice notice--warn" role="status">
+                <strong>No laboratory readings in the selected range.</strong> Each parameter below says when the
+                platform last saw it.
+              </p>
+            ) : null}
+            <LabQuality
+              latest={d.labLatest}
+              newest={d.labNewest}
+              rows={d.labRows}
               now={now}
-              eventMarkerMs={selected?.eventTime ?? null}
-              windowStart={d.processNote?.fetchedStart ?? d.windowStart}
+              windowStart={d.windowStart}
               windowEnd={d.windowEnd}
+              anchorMs={d.anchorMs}
             />
-          )}
-        </Panel>
+          </>
+        )}
+      </Panel>
     </div>
   )
 }

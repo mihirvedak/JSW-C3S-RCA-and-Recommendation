@@ -45,7 +45,9 @@ import { zoneDetail, zoneLabel, zoneOf } from '../lib/zones'
 import { ZoneBadge } from './ZoneBadge'
 import { ClinkerZones } from './ClinkerZones'
 import { EventTrendChart } from './EventTrendChart'
+import { ProcessParameters } from './ProcessParameters'
 import { Badge, EmptyState, ErrorState, LoadingState, NoData, Panel } from './primitives'
+import { Dropdown } from './ui/Dropdown'
 
 const fmt = (v: number) => v.toFixed(Math.abs(v) >= 100 ? 1 : 2)
 
@@ -97,25 +99,21 @@ function EventPicker({
   error: { message: string } | null
 }) {
   return (
-    <label className="field etrend__picker">
-      <span className="field__label">RCA event</span>
-      <select
-        className="field__input"
-        value={selected?.id ?? ''}
-        disabled={loading || error != null}
-        onChange={(e) => onSelect(e.target.value || null)}
-      >
-        <option value="">
-          {loading ? 'Loading RCA events…' : error ? 'RCA insight unavailable' : 'None: selected range only'}
-        </option>
-        {findings.map((f) => (
-          <option key={f.id} value={f.id}>
-            {formatDateTime(f.eventTime)} · {zoneLabel(f)}
-            {f.c3s == null ? '' : ` · C3S ${f.c3s.toFixed(2)}`}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Dropdown
+      label="RCA event"
+      className="etrend__picker"
+      value={selected?.id ?? ''}
+      disabled={loading || error != null}
+      onChange={(id) => onSelect(id || null)}
+      searchPlaceholder="Filter by day, time, zone or C3S…"
+      options={[
+        { value: '', label: loading ? 'Loading RCA events…' : error ? 'RCA insight unavailable' : 'None: selected range only' },
+        ...findings.map((f) => ({
+          value: f.id,
+          label: `${formatDateTime(f.eventTime)} · ${zoneLabel(f)}${f.c3s == null ? '' : ` · C3S ${f.c3s.toFixed(2)}`}`,
+        })),
+      ]}
+    />
   )
 }
 
@@ -423,14 +421,22 @@ function LabTrends({
     return out
   }, [defs, rows, w.start, w.end])
   if (defs.length === 0) {
-    return <EmptyState message={`No laboratory parameters are configured for trends on ${line.plant.name}.`} />
+    return <EmptyState message={`No laboratory parameters are configured for trends on ${line.plantName}.`} />
   }
+  // Parameters without a single sample get one line under the grid instead of a card each.
+  const withData = defs.filter((d) => (series.get(d.key)?.length ?? 0) > 0)
+  const without = defs.filter((d) => (series.get(d.key)?.length ?? 0) === 0)
   return (
-    <div className="ltrend__grid">
-      {defs.map((d) => (
-        <LabTrendCard key={d.key} def={d} points={series.get(d.key) ?? []} eventMs={eventMs} window={w} scope={scope} />
-      ))}
-    </div>
+    <>
+      {withData.length > 0 ? (
+        <div className="ltrend__grid">
+          {withData.map((d) => (
+            <LabTrendCard key={d.key} def={d} points={series.get(d.key) ?? []} eventMs={eventMs} window={w} scope={scope} />
+          ))}
+        </div>
+      ) : null}
+      <MissingTrends defs={without} what="samples" scope={scope} all={withData.length === 0} />
+    </>
   )
 }
 
@@ -460,25 +466,55 @@ function ProcessTrends({
   if (cards.length === 0) {
     return (
       <EmptyState
-        message={`No kiln-operation tags are configured for ${line.plant.name}.`}
+        message={`No kiln-operation tags are configured for ${line.plantName}.`}
         hint="Map the kiln roles (burning zone, secondary / tertiary air, kiln speed, coal rates, cooler fans) in the line's client spec to chart them here."
       />
     )
   }
+  const withData = cards.filter((c) => (series.get(c.def.key)?.length ?? 0) > 0)
+  const without = cards.filter((c) => (series.get(c.def.key)?.length ?? 0) === 0).map((c) => c.def)
   return (
-    <div className="etrend__grid">
-      {cards.map((c) => (
-        <TrendCard
-          key={c.def.key}
-          card={c}
-          points={series.get(c.def.key) ?? []}
-          eventMs={eventMs}
-          window={w}
-          maxGapMs={maxGapMs}
-          rows={rows}
-          scope={scope}
-        />
-      ))}
+    <>
+      {withData.length > 0 ? (
+        <div className="etrend__grid">
+          {withData.map((c) => (
+            <TrendCard
+              key={c.def.key}
+              card={c}
+              points={series.get(c.def.key) ?? []}
+              eventMs={eventMs}
+              window={w}
+              maxGapMs={maxGapMs}
+              rows={rows}
+              scope={scope}
+            />
+          ))}
+        </div>
+      ) : null}
+      <MissingTrends defs={without} what="readings" scope={scope} all={withData.length === 0} />
+    </>
+  )
+}
+
+/**
+ * The trends with nothing in the window, named in one line rather than as a grid of empty cards:
+ * each name is still shown (with its tags on hover), so the state is said, not hidden.
+ */
+function MissingTrends({ defs, what, scope, all }: { defs: readonly TrendDef[]; what: 'samples' | 'readings'; scope: string; all: boolean }) {
+  if (defs.length === 0) return null
+  return (
+    <div className={`trend-missing${all ? ' trend-missing--all' : ''}`} role="note">
+      <p className="trend-missing__title">
+        {all ? `No ${what} for any of these parameters in ${scope}` : `No ${what} in ${scope}`}
+        <span className="trend-missing__count">{defs.length}</span>
+      </p>
+      <ul className="trend-missing__list">
+        {defs.map((d) => (
+          <li key={d.key} title={d.tags.join(', ')} data-trend={d.key}>
+            {d.label}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -496,6 +532,8 @@ export function TrendAnalysis({
   zoneTargets,
   rcaLoading,
   rcaError,
+  anchorMs,
+  now,
 }: {
   /** The events the picker offers: those in the selected range, and the open one. */
   findings: readonly RcaFinding[]
@@ -512,6 +550,10 @@ export function TrendAnalysis({
   zoneTargets: ClinkerTargets | null
   rcaLoading: boolean
   rcaError: { message: string } | null
+  /** Newest sample on the line; Process Parameters' own "Last …" ranges end here. */
+  anchorMs: number | null
+  /** The page's ticking clock, for "x ago" in Process Parameters. */
+  now: number
 }) {
   const line = useLine()
   const [view, setView] = useState<View>('range')
@@ -541,6 +583,13 @@ export function TrendAnalysis({
   const processError = ownWindowOnly ? trends.processError : ownContext ? context.error : range.error
   // Thinned rows are one reading per 5 minutes; only a longer silence is a gap.
   const maxGapMs = (range.thinned || ownContext) && !showEventWindow ? 15 * MINUTE_MS : 5 * MINUTE_MS
+  const viewScope = showEventWindow
+    ? 'the event window'
+    : ownContext
+      ? 'the 7 days around the event'
+      : range.fetchedStart != null
+        ? 'the newest 7 days of the range'
+        : 'the selected range'
 
   // Laboratory samples are sparse and loaded for the whole range (never shortened, unlike the minute
   // process data, which covers at most its newest 7 days), so their charts always cover the whole
@@ -615,15 +664,7 @@ export function TrendAnalysis({
           eventMs={eventMs}
           window={w}
           maxGapMs={maxGapMs}
-          scope={
-            showEventWindow
-              ? 'the event window'
-              : ownContext
-                ? 'the 7 days around the event'
-                : range.fetchedStart != null
-                  ? 'the newest 7 days of the range'
-                  : 'the selected range'
-          }
+          scope={viewScope}
         />
       )}
       <p className="muted small etrend__foot">
@@ -640,6 +681,23 @@ export function TrendAnalysis({
             : ''}
       </p>
     </Panel>
+  )
+
+  // Process Parameters: the viewer picks parameters to compare, over the same window and rows as
+  // the trends above by default, or over a range of the panel's own.
+  const processParamsPanel = (
+    <ProcessParameters
+      pageRows={rows}
+      pageWindow={w}
+      pageLoading={processLoading}
+      pageError={processError}
+      onRetry={ownWindowOnly ? trends.reload : ownContext ? context.reload : range.reload}
+      pageScope={viewScope}
+      pageMaxGapMs={maxGapMs}
+      eventMs={eventMs}
+      anchorMs={anchorMs}
+      now={now}
+    />
   )
 
   return (
@@ -762,6 +820,7 @@ export function TrendAnalysis({
           </Panel>
           {labPanel}
           {processPanel}
+          {processParamsPanel}
         </>
       ) : eventMs == null || params == null ? (
         <EmptyState message="This RCA result carries no event time, so no trend can be placed." />
@@ -797,6 +856,7 @@ export function TrendAnalysis({
 
           {labPanel}
           {processPanel}
+          {processParamsPanel}
         </>
       )}
     </div>

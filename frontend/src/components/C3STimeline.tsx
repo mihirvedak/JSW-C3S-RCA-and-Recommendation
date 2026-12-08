@@ -2,11 +2,10 @@
  * C3S prediction-vs-actual trend, drawn with Highcharts.
  *
  * The x axis is a real datetime axis in the plant's time zone and can be zoomed and
- * panned horizontally: drag to zoom into a stretch of time, scroll the wheel to zoom about
- * the cursor, hold Shift and drag to pan, and use "Reset zoom" to return to the selected
- * range. The reset control is the page's own button: Highcharts' built-in one is not shown
- * after a wheel zoom, so it cannot be relied on. Zoom is a view of the data already loaded; the global time picker still decides
- * what is fetched.
+ * panned horizontally: drag to zoom into a stretch of time, hold Shift and drag to pan, and use
+ * "Reset zoom" (the page's own button, under the chart) to return to the selected range. The
+ * mouse wheel never zooms: scrolling over the chart scrolls the page (`lib/highchartsTheme.ts`).
+ * Zoom is a view of the data already loaded; the global time picker still decides what is fetched.
  *
  * Two rules from the data carry over unchanged:
  *   - Laboratory measurements are never interpolated. The line breaks across any gap
@@ -18,7 +17,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Highcharts from 'highcharts'
 import 'highcharts/modules/accessibility'
-import 'highcharts/modules/mouse-wheel-zoom'
+import '../lib/highchartsTheme'
 import { HighchartsReact } from 'highcharts-react-official'
 import type { Band, MatchedSample, Point } from '../lib/series'
 import { breakAtGaps, medianIntervalMs } from '../lib/series'
@@ -58,10 +57,6 @@ const GAP_FACTOR = 2.5
 /** Narrowest span the chart can be zoomed to. */
 const MIN_ZOOM_MS = 15 * MINUTE_MS
 
-Highcharts.setOptions({
-  time: { timezone: DISPLAY_TIMEZONE },
-  lang: { thousandsSep: '', resetZoom: 'Reset zoom', resetZoomTitle: 'Show the whole selected range' },
-})
 
 /**
  * Plot-line methods exist on every Highcharts axis at runtime but are not part of this
@@ -89,6 +84,11 @@ interface Props {
   onSelectEvent?: (id: string) => void
   /** Classification of each prediction, by its timestamp, for the tooltip. */
   predictionZones?: ReadonlyMap<number, ZoneKey>
+  /**
+   * Grow to the height of the box it sits in (at least 300 px) instead of a fixed 300 px, so a
+   * panel stretched by its neighbour has no empty space under the chart.
+   */
+  fill?: boolean
 }
 
 export function C3STimeline({
@@ -104,6 +104,7 @@ export function C3STimeline({
   events = [],
   onSelectEvent,
   predictionZones,
+  fill = false,
 }: Props) {
   const line = useLine()
   const ACTUAL_LABEL = line.label(line.actualC3S)
@@ -139,14 +140,14 @@ export function C3STimeline({
 
     return {
       chart: {
-        height: 300,
-        spacing: [12, 12, 22, 4], // bottom room keeps the Highcharts credit clear of the axis labels
+        // Filling: no fixed height, so Highcharts takes its box's and follows it (it reflows on resize).
+        height: fill ? undefined : 300,
+        spacing: [12, 12, 8, 4],
         style: { fontFamily: 'inherit' },
         backgroundColor: 'transparent',
-        // Horizontal zoom: drag a region, wheel about the cursor, Shift+drag to pan.
+        // Horizontal zoom: drag a region, Shift+drag to pan. The wheel scrolls the page.
         zooming: {
           type: 'x',
-          mouseWheel: { enabled: true, type: 'x' },
           // Hidden: the page renders its own reset button (see the file header).
           resetButton: { theme: { style: { display: 'none' } } },
         },
@@ -154,7 +155,6 @@ export function C3STimeline({
         panKey: 'shift',
       },
       title: { text: undefined },
-      credits: { enabled: true },
       legend: { enabled: false }, // the page's own legend below carries the series names
       time: { timezone: DISPLAY_TIMEZONE },
       accessibility: {
@@ -195,7 +195,7 @@ export function C3STimeline({
         startOnTick: false,
         endOnTick: false,
         // The target band and target are always in view, and no series sits on the plot's edge. Fitted
-        // to the data alone, a flat prediction (JSW_C3S:D7 has repeated 42.256 since 17 Oct 2026) became
+        // to the data alone, a flat prediction (one plant's model repeated one value for weeks) became
         // the axis maximum and was drawn on the top border, where it could not be seen.
         softMin: band ? Math.min(band.low, target ?? band.low) : (target ?? undefined),
         softMax: band ? Math.max(band.high, target ?? band.high) : (target ?? undefined),
@@ -313,7 +313,7 @@ export function C3STimeline({
         },
       ],
     }
-  }, [predicted, actual, matched, band, windowStart, windowEnd, target, events, predictionZones, ACTUAL_LABEL, PREDICTED_LABEL])
+  }, [predicted, actual, matched, band, windowStart, windowEnd, target, events, predictionZones, ACTUAL_LABEL, PREDICTED_LABEL, fill])
 
   // New data or a new range rebuilds the chart at full extent.
   useEffect(() => {
@@ -351,7 +351,7 @@ export function C3STimeline({
   }
 
   return (
-    <div className="timeline">
+    <div className={`timeline ${fill ? 'timeline--fill' : ''}`}>
       <HighchartsReact
         ref={chartRef}
         highcharts={Highcharts}

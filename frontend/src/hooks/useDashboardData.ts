@@ -13,7 +13,7 @@
  * whole dashboard rather than only the chart.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PROCESS_THIN_MS } from '../services/deviceDataService'
 import type { LastReading } from '../services/deviceDataService'
 import { fetchDevicesRangeChunked, fetchLatestByDevice, fetchNewestC3S } from '../services/lineDataService'
@@ -125,6 +125,13 @@ export interface DashboardData {
   matched: MatchedSample[]
   awaitingLab: Point[]
 
+  /** The model's free lime in the range; empty when the line has not mapped it (optional role). */
+  predictedFreeLime: Point[]
+  /** Laboratory ("live") free lime in the range (the required free lime role). */
+  liveFreeLime: Point[]
+  /** Each laboratory free lime against the prediction nearest to it. */
+  matchedFreeLime: MatchedSample[]
+
   /** RCA results whose event time falls inside the selected window, newest first. */
   rca: RcaFinding[]
   /** Every result the insight holds, newest first, regardless of the selected window. */
@@ -144,6 +151,11 @@ export interface DashboardData {
   /** Changes only when the user asks for a refresh: the key other loads may refetch on. */
   refreshKey: number
   lastRefreshed: number | null
+  /**
+   * A reload of the same scope is out (Refresh, or the automatic reload of a live range). The data
+   * on screen stays until the answer replaces it; `labLoading` and friends stay false.
+   */
+  refreshing: boolean
 }
 
 function toSectionError(err: unknown): SectionError {
@@ -194,8 +206,8 @@ const initialAnchor = () => {
 
 export function useDashboardData(selection: TimeSelection, line: LineModel): DashboardData {
   // The line's identity and device lists, as primitives, so a re-render never refetches.
-  const lineKey = `${line.plant.id}/${line.id}`
-  const { insightId } = line
+  const lineKey = line.key
+  const { insightId, recommendationKey } = line
   const labDevices = line.labDevices.join(',')
   const processDevices = line.processDevices.join(',')
   const [anchorMs, setAnchorMs] = useState<number | null>(initialAnchor)
@@ -223,6 +235,14 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
 
   const [lastRefreshed, setLastRefreshed] = useState<number | null>(null)
   const [nonce, setNonce] = useState(0)
+  const [inFlight, setInFlight] = useState(0)
+  const begin = useCallback(() => setInFlight((n) => n + 1), [])
+  const end = useCallback(() => setInFlight((n) => Math.max(0, n - 1)), [])
+  // What each load last showed. A new scope (line, insight, range size, custom bounds) clears the
+  // panel and shows it loading; a reload of the same scope keeps the data on screen.
+  const labScope = useRef<string | null>(null)
+  const processScope = useRef<string | null>(null)
+  const rcaScope = useRef<string | null>(null)
 
   const refresh = useCallback(() => setNonce((n) => n + 1), [])
 
@@ -284,11 +304,16 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `line` is identified by lineKey
   }, [nonce, lineKey])
 
-  // 2. RCA — the whole set, once per refresh. Filtering to the window is a memo below.
+  // 2. RCA — the whole set, once per refresh. Filtering to the window is a memo below. The line's
+  //    recommendation key is read from each result as it arrives, so a new key is a new load.
   useEffect(() => {
     const controller = new AbortController()
-    setRcaLoading(true)
-    fetchAllRcaFindings(controller.signal, insightId)
+    const scope = `${insightId}|${recommendationKey ?? ''}`
+    const fresh = rcaScope.current !== scope
+    rcaScope.current = scope
+    if (fresh) setRcaLoading(true)
+    else begin()
+    fetchAllRcaFindings(controller.signal, insightId, recommendationKey)
       .then((page) => {
         if (controller.signal.aborted) return
         // Events and shift summaries after the data cut-off are left out.
@@ -307,17 +332,23 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
         setRcaError(toSectionError(err))
       })
       .finally(() => {
+        if (!fresh) end()
         if (!controller.signal.aborted) setRcaLoading(false)
       })
     return () => controller.abort()
-  }, [nonce, insightId])
+  }, [nonce, insightId, recommendationKey, begin, end])
 
   // 3. Laboratory range — the C3S trend and everything derived from it.
   useEffect(() => {
     if (windowStart == null || windowEnd == null) return
     const controller = new AbortController()
-    setLabLoading(true)
-    setLabRows([]) // never leave the previous window's points under the new axis
+    const scope = `${lineKey}|${isCustom ? `${windowStart}-${windowEnd}` : windowEnd - windowStart}`
+    const fresh = labScope.current !== scope
+    labScope.current = scope
+    if (fresh) {
+      setLabLoading(true)
+      setLabRows([]) // never leave another scope's points under the new axis
+    } else begin()
     // Every sample of the range, however long: a long range is split into week-sized requests run
     // side by side, never shortened, so the C3S trend and zone plots see the whole range.
     fetchDevicesRangeChunked(line, line.labDevices, windowStart, windowEnd, {
@@ -339,18 +370,24 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
         setDataError(toSectionError(err))
       })
       .finally(() => {
+        if (!fresh) end()
         if (!controller.signal.aborted) setLabLoading(false)
       })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `line` is identified by labDevices
-  }, [windowStart, windowEnd, nonce, lineKey, labDevices])
+  }, [windowStart, windowEnd, nonce, lineKey, labDevices, isCustom, begin, end])
 
   // 4. Process range — heavy, so chunked, thinned and independent of the above.
   useEffect(() => {
     if (windowStart == null || windowEnd == null) return
     const controller = new AbortController()
-    setProcessLoading(true)
-    setProcessRows([])
+    const scope = `${lineKey}|${isCustom ? `${windowStart}-${windowEnd}` : windowEnd - windowStart}`
+    const fresh = processScope.current !== scope
+    processScope.current = scope
+    if (fresh) {
+      setProcessLoading(true)
+      setProcessRows([])
+    } else begin()
     fetchDevicesRangeChunked(line, line.processDevices, windowStart, windowEnd, {
       chunkMs: processChunkMs(windowEnd - windowStart),
       maxSpanMs: PROCESS_MAX_SPAN_MS,
@@ -370,11 +407,12 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
         setProcessError(toSectionError(err))
       })
       .finally(() => {
+        if (!fresh) end()
         if (!controller.signal.aborted) setProcessLoading(false)
       })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `line` is identified by processDevices
-  }, [windowStart, windowEnd, nonce, lineKey, processDevices])
+  }, [windowStart, windowEnd, nonce, lineKey, processDevices, isCustom, begin, end])
 
   const rca = useMemo(() => {
     if (windowStart == null || windowEnd == null) return []
@@ -387,6 +425,15 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
   const actual = useMemo(() => extractSeries(labRows, line.actualC3S), [labRows, line])
   const matched = useMemo(() => matchSamples(predicted, actual), [predicted, actual])
   const awaitingLab = useMemo(() => unmatchedPredictions(predicted, actual), [predicted, actual])
+
+  // Free lime from the same laboratory load: no extra request. The prediction is optional.
+  const predictedFreeLimeKey = line.predictedFreeLime
+  const predictedFreeLime = useMemo(
+    () => (predictedFreeLimeKey ? extractSeries(labRows, predictedFreeLimeKey) : []),
+    [labRows, predictedFreeLimeKey],
+  )
+  const liveFreeLime = useMemo(() => extractSeries(labRows, line.freeLime), [labRows, line])
+  const matchedFreeLime = useMemo(() => matchSamples(predictedFreeLime, liveFreeLime), [predictedFreeLime, liveFreeLime])
 
   const sources = useMemo<DeviceStatus[]>(() => {
     const probed = new Map(probe.map((o) => [o.devID, o]))
@@ -441,6 +488,9 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
     actual,
     matched,
     awaitingLab,
+    predictedFreeLime,
+    liveFreeLime,
+    matchedFreeLime,
     rca,
     rcaAll,
     rcaTotal,
@@ -452,5 +502,6 @@ export function useDashboardData(selection: TimeSelection, line: LineModel): Das
     refresh,
     refreshKey: nonce,
     lastRefreshed,
+    refreshing: inFlight > 0,
   }
 }

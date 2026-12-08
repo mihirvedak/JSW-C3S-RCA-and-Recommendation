@@ -1,0 +1,9 @@
+{
+  "name": "c3s-rca-recommendation",
+  "private": true,
+  "description": "Deploy wrapper: the IOsense deployer runs npm install and npm run build here and serves ./out.",
+  "scripts": {
+    "postinstall": "sh scripts/with-node20.sh npm --prefix frontend install --no-audit --no-fund",
+    "build": "sh scripts/with-node20.sh npm --prefix frontend run build && rm -rf out dist && cp -R frontend/dist out && cp -R frontend/dist dist"
+  }
+}

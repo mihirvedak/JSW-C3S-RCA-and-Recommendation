@@ -50,9 +50,12 @@ export function windowEndingAt(end: number, spanMs: number): TimeWindow {
  * lab sample times and process times are directly comparable.
  * ---------------------------------------------------------------- */
 
-/** IANA zone used for every rendered timestamp. Plant-local by default. */
-export const DISPLAY_TIMEZONE =
-  (import.meta.env.VITE_DISPLAY_TIMEZONE as string | undefined) ?? 'Asia/Kolkata'
+/**
+ * IANA zone used for every rendered timestamp and for reading the insight's zone-less plant
+ * times: the viewer's own (decided 2026-11-20). A viewer whose computer is not on the plant's zone
+ * sees insight events and shift hours offset by the difference; tests pin Asia/Kolkata.
+ */
+export const DISPLAY_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 const timeFmt = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',

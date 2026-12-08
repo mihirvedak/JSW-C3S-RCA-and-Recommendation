@@ -15,7 +15,7 @@
  *     A fan the tag map marks "drop" is left out.
  */
 
-import type { KilnFillingSpec, Role, SignalQuality } from './clients/types'
+import type { KilnFillingSpec, Role, SignalQuality } from '../types/config'
 import type { LineModel } from './lineModel'
 import type { Point, TimestampRow } from '../lib/series'
 import { extractSeries } from '../lib/series'

@@ -52,8 +52,8 @@ function RootCauses({ report, summaryCauses }: { report: ShiftReport; summaryCau
       </h4>
       {summaryCauses.length > 0 ? (
         <ul className="shift__list">
-          {summaryCauses.map((c) => (
-            <li key={`${c.label}|${c.text}`}>
+          {summaryCauses.map((c, i) => (
+            <li key={`${i}|${c.label}|${c.text}`}>
               <span className="shift__item-title">{c.label}</span>
               <p className="shift__evidence">{c.text}</p>
             </li>
@@ -133,8 +133,9 @@ function Recommendations({ report, summary }: { report: ShiftReport; summary: Sh
               </li>
             )
           })}
-          {lines.map((l) => (
-            <ActionLine key={l} text={l} />
+          {/* An insight can repeat a line within one shift: keyed by position as well. */}
+          {lines.map((l, i) => (
+            <ActionLine key={`${i}|${l}`} text={l} />
           ))}
         </ul>
       )}

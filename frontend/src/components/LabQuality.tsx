@@ -7,14 +7,20 @@
  * original laboratory sample timestamp and a data-quality state. Sampling cadence differs sharply
  * between groups (oxides every ~2 h, hot meal twice a day, AFR about once a day) and that is
  * surfaced rather than smoothed away. Nothing is forward-filled.
+ *
+ * Clicking a parameter opens its history in a dialog (`LabParameterDialog`), on the page's own
+ * range and with a date and time picker of its own.
  */
 
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useLine } from '../config/LineContext'
 import type { SensorDef, SensorGroup } from '../config/lineModel'
 import type { LastReading } from '../services/deviceDataService'
 import type { Point, TimestampRow } from '../lib/series'
 import { NoData, UnverifiedName } from './primitives'
+
+// The dialog charts with Highcharts, the largest dependency: loaded when a parameter is first opened.
+const LabParameterDialog = lazy(() => import('./LabParameterDialog').then((m) => ({ default: m.LabParameterDialog })))
 import { formatAge, formatFull, HOUR_MS } from '../lib/time'
 
 /** A reading older than this relative to the newest lab sample is flagged stale. */
@@ -43,6 +49,7 @@ function Cell({
   previous,
   newestLabSample,
   now,
+  onOpen,
 }: {
   sensor: SensorDef
   reading: LastReading | undefined
@@ -51,6 +58,8 @@ function Cell({
   previous: Point | undefined
   newestLabSample: number | null
   now: number
+  /** Open this parameter's history; null where the page has no range to open it on. */
+  onOpen: (() => void) | null
 }) {
   const value = reading?.value ?? null
   const time = reading?.time ?? null
@@ -58,8 +67,14 @@ function Cell({
   const stale =
     time != null && newestLabSample != null && newestLabSample - time > STALE_FACTOR_MS
 
+  const Tag = onOpen ? 'button' : 'article'
   return (
-    <article className={`lab-cell ${stale ? 'is-stale' : ''}`} title={sensor.key}>
+    <Tag
+      className={`lab-cell ${stale ? 'is-stale' : ''} ${onOpen ? 'lab-cell--open' : ''}`}
+      title={onOpen ? `${sensor.key} · click for its history` : sensor.key}
+      data-sensor={sensor.key}
+      {...(onOpen ? { type: 'button' as const, onClick: onOpen } : {})}
+    >
       <header className="lab-cell__head">
         <span className="lab-cell__name">
           {sensor.label}
@@ -111,7 +126,7 @@ function Cell({
           </span>
         )}
       </footer>
-    </article>
+    </Tag>
   )
 }
 
@@ -120,6 +135,9 @@ export function LabQuality({
   newest,
   rows,
   now,
+  windowStart = null,
+  windowEnd = null,
+  anchorMs = null,
 }: {
   latest: Map<string, LastReading>
   /** Newest reading ever, per sensor key, for cells with no sample in the range. */
@@ -127,10 +145,18 @@ export function LabQuality({
   /** The selected range's laboratory rows, for the previous sample of each parameter. */
   rows: readonly TimestampRow[]
   now: number
+  /** The page's range: a parameter's full view opens on it, charted from `rows`. */
+  windowStart?: number | null
+  windowEnd?: number | null
+  /** Newest sample on the line, for the full view's "Last …" presets. */
+  anchorMs?: number | null
 }) {
   const line = useLine()
   const groups: SensorGroup[] = useMemo(() => line.groups('lab'), [line])
   const [picked, setPicked] = useState<string | null>(null)
+  const [openSensor, setOpenSensor] = useState<SensorDef | null>(null)
+  // Without a loaded range there is nothing to open a parameter's history on.
+  const canOpen = windowStart != null && windowEnd != null
   const active = groups.find((g) => g.id === picked) ?? groups[0]
   const previous = useMemo(() => previousSamples(rows), [rows])
 
@@ -172,9 +198,22 @@ export function LabQuality({
             previous={previous.get(s.key)}
             newestLabSample={newestLabSample}
             now={now}
+            onOpen={canOpen ? () => setOpenSensor(s) : null}
           />
         ))}
       </div>
+
+      {openSensor && windowStart != null && windowEnd != null ? (
+        <Suspense fallback={null}>
+          <LabParameterDialog
+            sensor={openSensor}
+            initialWindow={{ start: windowStart, end: windowEnd }}
+            initialRows={rows}
+            anchorMs={anchorMs}
+            onClose={() => setOpenSensor(null)}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

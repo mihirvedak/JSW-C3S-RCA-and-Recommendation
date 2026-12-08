@@ -1,17 +1,22 @@
-# IOsense API Tracking — C3S RCA and Recommendation (JSW Cement, Adani Cement)
+# IOsense API Tracking — C3S RCA and Recommendation
 
-> **2026-10-31 — device-configurable.** Every device, sensor, role, insight and limit now lives in
-> one client spec per plant (`frontend/src/config/clients/adani.ts`, `jsw.ts`), compiled by
-> `config/lineModel.ts`. Nothing else in `src/` names a device or a tag. See "Clients and lines"
-> and "JSW Cement" below; the Adani sections further down are unchanged and still accurate for
-> that plant.
+> **2026-11-20 — configurable per account.** Plants are no longer in code. Each IOsense account keeps one
+> Settings document (userConfig, `configType` `C3S_RCA`) holding its kiln lines: devices, sensor names, roles,
+> RCA insight, limits, data cut-off and SHC Optimizer link, edited in the app's Settings page by the account's
+> master user. The two clients' set-ups are the line files under `clients/` (see "Accounts" below and
+> `requirements.md`). Sections further down written before this date name `config/clients/*.ts`; the values they
+> describe now live in those line files.
 
-Base URL: `https://connector.iosense.io`
+Base URL: `https://connector.iosense.io` (a production build calls it directly; `VITE_IOSENSE_API_BASE`
+overrides it, e.g. for an on-premises connector).
 Auth: `Authorization: Bearer <jwt>` (JWT already carries the `Bearer ` prefix when
 returned by the SSO exchange — store and send as-is, never re-concatenate).
 
-In dev the Vite server proxies `/api/*` to the base URL (see `frontend/vite.config.ts`)
-so the browser is not blocked by CORS.
+In dev the Vite server proxies `/api/*` to the base URL (see `frontend/vite.config.ts`), so each answer is
+logged. **CORS (corrected 2026-11-20):** the connector answers the browser preflight with
+`Access-Control-Allow-Origin: *` and allows `Authorization`, `Content-Type`, `organisation` and `ngsw-bypass`
+(checked from `https://iosense.io`, `https://demo.iosense.io` and a `*.iocompute.ai` origin), so the static
+build needs no proxy. The note that it sent no CORS headers is out of date.
 
 ---
 
@@ -21,8 +26,14 @@ so the browser is not blocked by CORS.
 |---|---|---|---|---|
 | 1 | `sso_token_exchange` | GET | `/api/retrieve-sso-token/:token` | Exchange one-time `?token=` SSO handoff for the session JWT |
 | 2 | `device_data_get_last_dp` | PUT | `/api/account/deviceData/lastDP` | Latest value per `(devID, sensor)` — KPI cards, freshness probes |
-| 3 | `device_data_get_by_time_range` | GET | `/api/account/deviceData/getDataByStEt/:devID/:sTime/:eTime` | Time-series for the C3S timeline, lab history and process trends. Lab: one request up to 7 days, longer ranges in 7-day requests (4 at a time), never shortened. Process: day-sized chunks, 4 at a time, thinned to 5 min buckets over 24 h, capped at the newest 7 days. Trend Analysis: one `ADANI_RAW` request for event −1 h → +30 min and one `ADANI_LAB` request for the 96 h before the event, per selected RCA event (cached per event) |
-| 4 | `bruce_insight_result_list_paginated` | PUT | `/api/account/bruce/insightResult/fetch/paginated/:insightID` | RCA findings for insight `INS_df1b3c1a11de` |
+| 3 | `device_data_get_by_time_range` | GET | `/api/account/deviceData/getDataByStEt/:devID/:sTime/:eTime` | Time-series for the C3S timeline, lab history and process trends. Lab: one request up to 7 days, longer ranges in 7-day requests (4 at a time), never shortened. Process: day-sized chunks, 4 at a time, thinned to 5 min buckets over 24 h, capped at the newest 7 days. Trend Analysis: one `ADANI_RAW` request for event −1 h → +30 min and one `ADANI_LAB` request for the 96 h before the event, per selected RCA event (cached per event). Views with a range of their own (2026-12-08, `hooks/useProcessRange.ts`): Process Parameters fetches the line's process devices the way the page does; a laboratory parameter's dialog fetches only that parameter's device, whole and unthinned. Following the page fetches nothing |
+| 4 | `bruce_insight_result_list_paginated` | PUT | `/api/account/bruce/insightResult/fetch/paginated/:insightID` | RCA findings for the line's insight (Settings → Insight); `{ pagination: { page, count } }`. Also the latest-result preview in Settings (`count: 50`), which lists the `result.rca` keys its event results carry for the Recommendations key (2026-12-08). The line's Recommendations key is read from each result as it arrives, so a new key is a new load |
+| 5 | `user_config_by_type` | GET | `/api/account/processFlow/byType/C3S_RCA` | The account's Settings document. No document → HTTP 200 `{ success: false, errors: "No config found" }`, read as a first run. Verified 2026-11-20 on both accounts (none yet) |
+| 6 | `user_config_create` | POST | `/api/account/userConfig` | First Save: `{ title, description, configType: "C3S_RCA", config, autoRefresh: false, autoRefreshTimeout: 60000, reloadActive: false }`. Only through `writeSettings` (conflict check + read-back). Never called by tests (aborted by `guardPage`) |
+| 7 | `user_config_update` | PUT | `/api/account/userConfig/:_id` | Later Saves: `{ title, description, configType, config }`, then read back with #5 and compared |
+| 8 | `account_sub_users` | GET | `/api/account/reportLogs2/getSubUsers` | Who may edit: `currentUser` and `parentUser.email` beside `data`; master = same email. Verified 2026-11-20: nandyal@jsw.com (master, 77 sub-users), datascience@faclon.com (master, 1 sub-user) |
+| 9 | `bruce_user_insight_list_paginated` | PUT | `/api/account/bruce/userInsight/fetch/paginated` | Insight picker: `{ page, count, projection: { insightID: 1, insightName: 1 } }` → `data.data[]`, `data.totalCount`. Neither client's RCA insight is in its account's own list (2026-11-20), so the picker also takes a typed id |
+| 10 | `devices_search_paginated` | PUT | `/api/account/devices/:page/:limit` | Device search in Settings: `{ search: { all: [query] } }` → `data.data[]` with `devID`, `devName`, `sensors[{ sensorId, sensorName }]`, `unitSelected` (`"."` when unset). Verified 2026-11-20 on JSW (FLSCLINKER: 675 sensors listed) |
 
 ### Notes verified against the live platform (2026-10-17)
 
@@ -141,6 +152,26 @@ alone, so the flat 42.256 became its maximum, and the target band (41.97–46.04
 mostly off the chart. The C3S trend now always keeps the insight's band and target in view
 (`softMin` / `softMax`) with 8 % padding, so a flat prediction sits inside the plot against the band.
 
+## JSW RCA insight regenerated (2026-11-20)
+
+`INS_c3snandyalrca` was regenerated during the day on 2026-11-20: at the start of the session it held 584 results; by the
+afternoon it held **1,641**, all created 2026-11-20 08:01 UTC, events 5 Jan → 17 Nov 2026 (`resultName` "C3S RCA Live").
+What changed in `result.rca`:
+
+- **`source`** is "predicted C3S (2026 history)" on every result (was "lab C3S"): every event is now run on the
+  prediction. The app reads it as `predicted`.
+- **`level`** is 0 or 1 (1,624 and 17), no longer the lime level: C3S + 4.071 × (free lime − target free lime)
+  reproduces it on 0 of 1,641. `targets` are still on every result (C3S 44, band 41.965–46.035, free lime 1.43, band
+  0.93–1.93).
+- New keys: `event`, `dominant_cause`, `reference`, `evidence`, `constraints`, `investigate`, `ash_input_tph`, `fuel`,
+  `next_day`, `rca_focus`, `c3s_split`, `shc_split`, `key`.
+
+The app took targets only when `level` confirmed the lime-level formula, so the regeneration silently dropped JSW's C3S
+band and zone plots. The standard formula reproduces the insight's own `zone` on **1,641 of 1,641** results (checked
+with the app's `classifyClinker`), so the parser now also accepts the targets when the result's `zone` confirms the
+formula (`services/rcaService.ts`, `parseTargets`; unit-tested). After the change the app's parser reads 1,641 results,
+0 malformed, all with targets.
+
 ## Data sources panel and per-device failures (2026-11-01)
 
 A line now loads each device on its own (three at a time, `services/lineDataService.ts`): a device
@@ -154,9 +185,9 @@ before range* (data on the platform, none in the window), *No data*, *Refused by
 the first thing to open when a panel says "no data": it tells apart a feed that stopped, a device
 the account cannot read, and a window that simply does not reach the data.
 
-## Clients and lines (2026-10-31)
+## Clients and lines (2026-10-31; superseded 2026-11-20 by Settings)
 
-Onboarding a plant is one file in `frontend/src/config/clients/`:
+Written when onboarding a plant was one file in `frontend/src/config/clients/`. The same parts are now fields of a line in the Settings document (`frontend/src/types/config.ts`, `LineConfig`); `outputs` and `notes` moved to `requirements.md`, `brand` was dropped:
 
 | Part of the spec | What it carries | Where it is used |
 |---|---|---|
@@ -174,6 +205,27 @@ merges the devices of a line), so same-numbered tags on different devices never 
 that names an unlisted sensor as a role, or lacks one of the three required roles (predicted C3S,
 lab C3S, free lime), fails at start-up. A role a plant has not mapped switches that feature off
 with a message, never a wrong figure.
+
+## Accounts (2026-11-20)
+
+| Client | Account | Master user | Token in `.env.local` | Settings document | Line file |
+|---|---|---|---|---|---|
+| JSW Cement, Nandyal | nandyal@jsw.com | yes (77 sub-users) | `JSW_Nandyal_PAT` | `6b0007b10ae0c0923acc7fc9` (created 2026-11-20) | `clients/jsw-nandyal/line.json` |
+| Adani Cement (Line 1) | datascience@faclon.com (Faclon Labs) | yes (1 sub-user) | `Data_Science_PAT` | `6b0007b9c08a07202f246c88` (created 2026-11-20) | `clients/adani/line.json` |
+
+Both tokens read their line's devices and insight (verified 2026-11-20: lastDP on ADANI_LAB / ADANI_RAW, JSW_C3S /
+FLSCLINKER / ABBBHPH_A1; insight results 412 and 584). The first document of each was written by
+`frontend/scripts/migrate-settings.ts --write` on 2026-11-20, after the user's go-ahead, through the app's own save code
+(master-user check, conflict check, create, read-back comparison).
+
+The e2e suite reads both stored documents with no fixture (`src/tests/e2e/stored.e2e.ts`).
+
+Write log:
+
+| Date | Account | What | Document |
+|---|---|---|---|
+| 2026-11-20 14:11 IST | nandyal@jsw.com | Created: line `kiln-line` from `clients/jsw-nandyal/line.json` (15 devices, 112 sensors, 25 roles, insight `INS_c3snandyalrca`); read back equal | `6b0007b10ae0c0923acc7fc9`, updatedAt 2026-11-20T08:41:21.528Z |
+| 2026-11-20 14:11 IST | datascience@faclon.com | Created: line `line-1` from `clients/adani/line.json` (2 devices, 178 sensors, 31 roles, insight `INS_df1b3c1a11de`, cut-off 2026-08-28T03:00+05:30); read back equal | `6b0007b9c08a07202f246c88`, updatedAt 2026-11-20T08:41:29.208Z |
 
 ---
 
@@ -654,3 +706,62 @@ What one Executive View load sends for the 24-hour preset:
 Measured against a simulated platform (250 ms per request + 2.3 MB/s, 124 tags per minute, 650 RCA
 results): dev server 15 requests / 11.5 MB before → 10 / 4.8 MB after (StrictMode doubles them in dev);
 production build: C3S trend 1.2 s, process compliance 1.8 s, shift reports 2.1 s.
+
+## Row format v17 and the recommendation keys (verified live, 2026-12-08)
+
+Both clients' insights now write row format v17 beside the older keys. Read whole on 2026-12-08 (read-only, both accounts'
+own tokens):
+
+| Insight | Results | Result names | Row format |
+|---|---|---|---|
+| JSW `INS_c3snandyalrca` | 2,420 (1,674 events, 746 shift reports), all created 2026-12-08 06:xx UTC | "C3S RCA Live", "C3S RCA Shift" | 1,673 events carry `format: "v17"`, `rows`, `raw_rows` (the rows as text) and `key` (`"<event time>|history"`); events 3 Jan → 21 Nov 2026. The newest live result (8 Dec 12:00) has no `format` / `rows` yet. Every shift report carries `rows` with an `events` section |
+| Adani `INS_df1b3c1a11de` | 595 (306 events, 289 shift reports), created 2026-12-02 18:xx UTC | "C3S RCA Live v17", "C3S RCA Shift v17" (the version is part of the name) | All in v17; events 2 Jan → 31 Oct 2026; three (25–27 Aug) fall inside the line's default range before its data cut-off |
+
+`result.rca.rows`, as read (`services/rcaService.ts`, `parseRows`):
+
+- Sections `quality`, `shc`, `causes`, `watch`, `recommendations`, `events` (shift reports) and `handoff` (`{ show,
+  section, label }`). A row: `label`, `unit`, `ref`, `level` (`bad` / `warn` / `good` / `action` / `neutral`; anything else
+  is read as neutral), `actual`, `target`, `deviation` (actual − target), `move` (target − actual, recommendations),
+  `impact_c3s`, `band`, `monitor_only`, `text`, `sub` (one nesting level in practice), `basis`, `note`, `rank`, `events`;
+  JSW rows also carry `grade`, `dominant`, `acted_on` (not shown).
+- Hand-off sections seen: JSW `increase_tsr` ("Increase TSR" and "Reduce TSR"), `optimize_shc_golden_batch`, `shc_loss`;
+  Adani `optimize_shc_golden_batch`, `optimize_shc_and_reduce_ash`, `cooler_airflow`. `show: false` with no section on the
+  rest. The older keys `shc_optimizer` / `shc_optimizer_section` / `shc_optimizer_label` carry the same on every result,
+  including JSW's newest one without rows.
+- Bands may arrive unrounded (`0.9299999999999999`); the app prints a band at its row's precision.
+
+The same recommendation is published under several keys of one result (JSW, 20 Nov 14:45): `rows.recommendations`
+(rows: "TSR (instead of coal) 8 → 11 %, move +3", with Adjustment and Expected under it), `recommendations` (`Action`,
+`Check` sentences), `brief.do`, `statement.recommendations`, `detail.recommendations`, `actions_detail`, `do` and `raw`
+(the whole card as text). Adani's results carry `recommendations` (`Action n`), `do`, `statement`, `rows` and `raw`, but
+no `brief` or `detail`. A line chooses which one its Recommendations panel shows (Settings → Insight).
+
+The whole JSW answer is about 39 MB of JSON (13 pages of 200; `rows`, `detail` and `raw_rows` are most of it), so a
+result's other keys are not kept in the browser: only the key the line names is read out of each result as it arrives.
+
+
+## What the RCA card's "reference" is (JSW, read live 2026-12-08)
+
+Asked by the user. Read-only, JSW's own token: #4 on `INS_c3snandyalrca` (page 1, 50 results: 33 live, 17 shift) and #5
+on both accounts.
+
+- Every live (event) result carries `result.rca.reference`: `{ kind, n, start, end, text }`. That is the set of past
+  batches the insight compares the event with:
+  - `comparable 3d` / `comparable 7d` / `comparable 30d`: the on-target batches of the last 3, 7 or 30 days with kiln feed
+    within 5 % and TSR within 3 points of the event's. "Reference: 91 on-target batches in the last 7d, 17 Nov 21:45 to
+    19 Nov 06:15, kiln feed within 5% and TSR within 3 points of now."
+  - `30d on-target`: when no recent window is comparable, the median of every on-target batch of the last 30 days.
+    "Reference: median of 1808 30d on-target batches, 21 Oct 00:00 to 20 Nov 00:00 (no comparable recent window at this
+    feed rate and TSR)."
+  - On this page: 9 comparable 3d, 1 comparable 7d, 7 comparable 30d, 16 30d on-target. Shift reports carry no
+    `reference` key; their SHC section has a "Reference" row instead.
+- A row whose `ref` starts "reference" compares with that set. The insight also writes the pairs it used, each
+  `{ now, ref }`: `rca.fuel` (`coal_tph`, `solid_afr`, coal ash, `shc`, `tsr`, `kiln_feed`, `kf_lsf`) and
+  `rca.ash_input_tph` (`kc`, `pc`, `ln`, `afr`, `total`). Event 21 Nov 13:30: Coal consumption 44.2 → 43.4 t/h is
+  `coal_tph` 44.243 against 42.165 scaled to the event's kiln feed (× 531.45 / 516.57). Its sub-rows (kiln, calciner,
+  low-NOx coal) are not scaled, so they add up to 42.1, not 43.4.
+- The app shows the definition only as the "Reference" row of the SHC section, and neither stored Settings document turns
+  that section on (no `rcaSections`: Quality and SHC off). Left so: the user says the data-science team will remove
+  "reference" from the insight.
+- Every window seen ends by 19 Nov 11:30, close to the last laboratory sample (19 Nov 10:30).
+- Since 2026-12-08 the app does not show a row's `basis` or `note` (asked by the user); it still reads them.

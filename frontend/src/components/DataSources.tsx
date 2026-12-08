@@ -18,7 +18,7 @@ type Standing = 'ok' | 'stale' | 'empty' | 'refused' | 'pending'
 /**
  * One word for a device's standing, from what the range returned. The newest-reading probe is
  * shown in its own column and does not decide the standing: an account can be refused the
- * latest-value route and still be served the range route (seen live on JSW, 2026-11-01).
+ * latest-value route and still be served the range route (seen live on one plant, 2026-11-01).
  */
 function standing(s: DeviceStatus, windowStart: number | null): Standing {
   if (s.range == null) return 'pending'
